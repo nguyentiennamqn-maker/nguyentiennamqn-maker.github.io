@@ -38,7 +38,7 @@ body { font-size: 17px; line-height: 1.6; }
 .hoa.b { right: -10px; top: -10px; transform: rotate(180deg); }
 .thu-moi > p { position: relative; }
 .ten-bia { white-space: nowrap; font-size: clamp(30px, 9.4vw, 50px); line-height: 1.3; color: var(--do); }
-.thu-moi .loi-moi { font-size: 17px; line-height: 1.5; padding: 0 16px; }
+.thu-moi .loi-moi { font-size: 17px; line-height: 1.5; padding: 0 16px; text-wrap: balance; }
 .loi-moi.co-ten strong { font-family: var(--ten); font-weight: 400; font-size: min(8.6vw, 36px); line-height: 1.35; color: var(--do); }
 .bi-thu { position: relative; width: min(84vw, 400px, 58vh); aspect-ratio: 100 / 69; container-type: inline-size; filter: drop-shadow(0 16px 22px rgba(170, 90, 100, .22)); }
 .bi-thu > * { position: absolute; }
