@@ -92,13 +92,14 @@
   };
   const batNhac = bat => {
     am.setAttribute("aria-pressed", bat);
-    if (thuFile < T.nhac.length) {
+    if (T.nhac.length) {
       if (!mp3) {
         mp3 = new Audio(T.nhac[0]); mp3.loop = true;
-        // Không có file này thì thử file kế tiếp, hết file thì đàn bản Canon
+        // Không có file này thì thử file kế tiếp; hết file thì tắt, bấm nút loa để thử lại
         mp3.onerror = () => {
-          if (++thuFile < T.nhac.length) mp3.src = T.nhac[thuFile];
-          if (am.getAttribute("aria-pressed") === "true") batNhac(true);
+          const dangBat = am.getAttribute("aria-pressed") === "true";
+          if (++thuFile < T.nhac.length) { mp3.src = T.nhac[thuFile]; if (dangBat) batNhac(true); }
+          else { mp3 = null; thuFile = 0; am.setAttribute("aria-pressed", false); }
         };
       }
       return bat ? mp3.play().catch(e => { if (e.name === "NotAllowedError") am.setAttribute("aria-pressed", false); }) : mp3.pause();
