@@ -7,8 +7,7 @@
   const tenLe = laTrai ? T.tenLe.trai : T.tenLe.gai;
   const ten = `<span>${mot.ten}</span><span class="va">&amp;</span><span>${hai.ten}</span>`;
   const anh = (k, w) => T.anhTuDrive ? `https://drive.google.com/thumbnail?id=${T.anh[k]}&sz=w${w}` : `anh/${k}.jpg`;
-  const nguoi = h => `<div class="nguoi"><div class="chan-dung ${h === dau ? "phai" : ""}"><img src="${anh(T.anhChanDung, 1200)}" alt="${h.ten}"></div>
-    <div><h2>${h === re ? "Chú rể" : "Cô dâu"}</h2><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div></div>`;
+  const nguoi = h => `<div><h2>${h === re ? "Chú rể" : "Cô dâu"}</h2><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div>`;
   const diaDiem = encodeURIComponent([T.noi, ...T.diaChi].join(", "));
 
   document.body.classList.add("dong");
@@ -22,12 +21,12 @@
     <main class="thiep" inert>
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
         <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
-      <section class="doi">${nguoi(mot)}${nguoi(hai)}</section>
+      <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div></section>
       <section class="moi"><p>Trân trọng kính mời</p><strong>Quý khách</strong></section>
       <section class="tiec"><div class="khung">${goc}</div>${hy}
-        <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p>của con chúng tôi</p>
+        <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p class="hai-ten">${T.chuRe} và ${T.coDau}</p>
         <div class="ngay"><div>${T.thu}</div><strong>${T.ngay}</strong><div>${T.thangNam}</div></div>
-        <p class="gio">Vào hồi ${T.gio}</p><p>(${T.amLich})</p>
+        <p class="gio">Vào hồi ${T.gio}</p><p class="am-lich">(${T.amLich})</p>
         <p class="noi">${T.noi}</p><p>${T.diaChi.join("<br>")}</p></section>
       <section class="phan"><h2>Đường tới nhà hàng</h2>
         <iframe class="ban-do" title="Bản đồ ${T.noi}" loading="lazy" src="https://www.google.com/maps?q=${diaDiem}&hl=vi&z=15&output=embed"></iframe>
@@ -57,13 +56,16 @@
   const hen = setInterval(dem, 1000); dem();
 
   // Album
-  const xem = $(".xem");
+  const xem = $(".xem"); let hang, conCho = 0;
   T.album.forEach(([k, kieu], i) => {
     const b = document.createElement("button"), a = new Image();
     if (kieu) b.className = kieu;
     a.alt = "Ảnh cưới " + (i + 1); a.loading = "lazy"; a.src = anh(k, 1000);
     b.onclick = () => { xem.firstElementChild.src = anh(k, 1600); xem.showModal(); };
-    b.append(a); $(".album").append(b);
+    // Ảnh khác khổ 2:3 rõ rệt thì ô co theo đúng khổ ảnh để không bị xén
+    a.onload = () => { const r = a.naturalWidth / a.naturalHeight; if (!kieu && Math.abs(r - 2 / 3) > .03) { b.style.flexGrow = r; b.style.aspectRatio = r; } };
+    if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(".album").append(hang); conCho = kieu === "ngang" ? 1 : kieu === "ba" ? 3 : 2; }
+    b.append(a); hang.append(b); conCho--;
   });
   xem.onclick = e => { if (e.target.tagName !== "IMG") xem.close(); };
 

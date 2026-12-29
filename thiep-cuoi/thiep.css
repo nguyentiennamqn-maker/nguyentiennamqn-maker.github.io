@@ -46,7 +46,7 @@ img { display: block; }
 .bien > :not(.nen) { position: relative; }
 .bien .hy { width: 74px; height: 74px; margin: 0; }
 .bien p { padding: 0 34px; }
-.bien .ten { font-size: 46px; color: var(--vang); padding: 0; }
+.bien .ten { white-space: nowrap; font-size: clamp(38px, 12.5vw, 46px); color: var(--vang); padding: 0; }
 .bien .ten span { display: block; }
 .bien .va { font-size: .6em; line-height: 1; }
 .bia.mo .canh.trai { transform: translateX(-101%); }
@@ -64,16 +64,15 @@ img { display: block; }
 .dau h1 { font-size: 24px; font-weight: 500; color: var(--kem); margin-bottom: 4px; }
 .dau .ten { font-size: clamp(42px, 13vw, 58px); line-height: 1.15; }
 
-.doi { padding: 52px 20px 0; }
-.nguoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 14px; }
-.nguoi + .nguoi { margin-top: 28px; }
-.nguoi:nth-child(2) .chan-dung { order: 2; }
-.chan-dung { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; background: var(--do); }
-.chan-dung img { position: absolute; width: 200%; max-width: none; top: -37%; left: 0; }
-.chan-dung.phai img { left: -100%; }
+.doi > img { width: 100%; height: auto; }
+.nguoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 40px 12px 0; }
+.nguoi > div { padding: 0 6px; }
+.nguoi > div + div { border-left: 1px solid #c9a35c; }
 .nguoi h2 { font-size: 19px; font-weight: 500; color: var(--do); }
-.nguoi .ten { font-size: clamp(24px, 7.7vw, 37px); color: var(--do); margin-bottom: 8px; white-space: nowrap; }
+.nguoi .ten { font-size: clamp(18px, 7.7vw, 37px); color: var(--do); margin-bottom: 8px; white-space: nowrap; }
 .nguoi small { display: block; font-size: 16px; line-height: 1.3; color: #75514a; }
+/* Họ tên luôn nằm trên một dòng, màn hình hẹp thì chữ nhỏ lại */
+.nguoi p { white-space: nowrap; font-size: clamp(12px, 4.7vw, 19px); }
 .nguoi p + p { margin-top: 4px; }
 
 .moi { padding: 56px 24px 48px; }
@@ -92,7 +91,9 @@ img { display: block; }
 .ngay div { border: solid var(--vang); border-width: 1px 0; padding: 9px 0; font-size: 21px; }
 .ngay strong { font-weight: 500; font-size: 76px; line-height: 1; color: var(--vang); padding: 0 18px; }
 .gio, .noi { font-size: 26px; line-height: 1.3; color: var(--vang); }
-.noi { margin: 26px 0 6px; }
+.noi { margin: 26px 0 6px; font-size: clamp(20px, 6.6vw, 26px); white-space: nowrap; }
+.hai-ten { font-size: clamp(17px, 6.2vw, 23px); white-space: nowrap; }
+.am-lich { font-size: clamp(12px, 4.9vw, 19px); white-space: nowrap; }
 
 .phan { padding: 52px 24px; }
 .phan h2 { font-weight: 500; font-size: 27px; line-height: 1.3; color: var(--do); margin-bottom: 20px; }
@@ -104,9 +105,10 @@ img { display: block; }
 
 .anh-cuoi { background: var(--do); padding: 52px 10px 10px; }
 .anh-cuoi h2 { color: var(--vang); }
-.album { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.album button { aspect-ratio: 2 / 3; width: 100%; padding: 0; border: 0; background: var(--do-dam); overflow: hidden; }
-.album .ngang { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+.album { display: grid; gap: 8px; }
+.hang { display: flex; gap: 8px; }
+.album button { flex: .6667 1 0; min-width: 0; aspect-ratio: 2 / 3; padding: 0; border: 0; background: var(--do-dam); overflow: hidden; }
+.album .ngang { aspect-ratio: 3 / 2; flex-grow: 1; }
 .album img { width: 100%; height: 100%; object-fit: cover; }
 .ket { background: var(--do); color: var(--kem); padding: 48px 24px 104px; }
 .ket .ten { font-size: 42px; color: var(--vang); margin-top: 10px; }

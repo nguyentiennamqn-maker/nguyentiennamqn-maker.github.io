@@ -32,12 +32,16 @@ const THONG_TIN = {
     "0M7A9901": "1ezCq6DHRnfo-IZTtZBKgr1SqkfBjKCX9",
     "0M7A9918": "1qkF7yaKFpzEQM_Np20BgufuSSzmV0hRL"
   },
-  anhDau: "0M7A0056",      // ảnh lớn đầu thiệp
-  anhChanDung: "0M7A0022", // nửa trái là chú rể, nửa phải là cô dâu
-  // Album: "ngang" chiếm cả hàng, ảnh dọc xếp 2 ảnh một hàng
+  anhDau: "0M7A9581",      // ảnh lớn đầu thiệp
+  anhDoi: "0M7A9721",      // ảnh ngang nguyên vẹn, phía trên tên cô dâu chú rể
+  // Album: "ngang" chiếm cả hàng, "ba" xếp 3 ảnh một hàng, còn lại 2 ảnh một hàng
   album: [
-    ["0M7A0003", "ngang"], ["0M7A9581"], ["0M7A9754"], ["0M7A9679"], ["0M7A9689"], ["0M7A9721", "ngang"],
-    ["0M7A9818"], ["0M7A9901"], ["0M7A9878", "ngang"], ["0M7A9918"], ["0M7A0022"]
+    // Váy trắng
+    ["0M7A9581"], ["0M7A9754"], ["0M7A9679"], ["0M7A9689"],
+    // Phông đỏ
+    ["0M7A9878", "ngang"], ["0M7A9818", "ba"], ["0M7A9901", "ba"], ["0M7A9918", "ba"],
+    // Áo dài
+    ["0M7A0003", "ngang"], ["0M7A0056"], ["0M7A0022"]
   ],
 
   // Nhạc: chép file bài hát vào cạnh file này, đặt tên nhac.mp3 hoặc nhac.m4a. Chưa có file thì phát bản Canon.
