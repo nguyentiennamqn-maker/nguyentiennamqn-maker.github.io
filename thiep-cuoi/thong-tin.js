@@ -41,5 +41,5 @@ const THONG_TIN = {
   ],
 
   // Nhạc: chép file bài hát vào cạnh file này, đặt tên nhac.mp3 hoặc nhac.m4a. Chưa có file thì phát bản Canon.
-  nhac: []
+  nhac: ["nhac.mp3"]
 };
