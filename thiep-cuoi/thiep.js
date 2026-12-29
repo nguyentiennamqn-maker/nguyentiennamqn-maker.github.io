@@ -38,7 +38,7 @@
         <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
         <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
         <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
-        <div class="tiep" hidden><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
+        <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
           <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
             <div class="goi-y"><button>Trăm năm hạnh phúc!</button><button>Sớm có tin vui nhé!</button><button>Mãi yêu thương, đồng lòng!</button></div>
             <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
@@ -52,7 +52,18 @@
     <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
   const $ = s => document.querySelector(s);
 
-  // Tên khách lấy từ cuối link: ...html#khach=Cô%20Lan&ma=chữ-ký.
+  // Link ngắn: /tien-nam-minh-huong/#Co-Lan-c1a2b3c4d = tên không dấu, rồi dấu của từng chữ, rồi 8 ký tự chữ ký.
+  // Mỗi chữ a, e, i, o, u, y, d có một ký tự ghi dấu (hệ 36): kiểu chữ × 6 + thanh. Trang tạo link dùng cùng bảng này.
+  const KIEU = { a: ["", "\u0306", "\u0302"], e: ["", "\u0302"], i: [""], o: ["", "\u0302", "\u031b"], u: ["", "\u031b"], y: [""] }, THANH = ["", "\u0300", "\u0301", "\u0309", "\u0303", "\u0323"];
+  const giaiTen = (chu, dau) => {
+    let i = 0;
+    return chu.replace(/-/g, " ").replace(/[aeiouyd]/gi, c => {
+      const n = parseInt(dau[i++] || "0", 36), k = c.toLowerCase();
+      if (k === "d") return n ? (c === "d" ? "đ" : "Đ") : c;
+      return c + (KIEU[k][Math.floor(n / 6)] || "") + THANH[n % 6];
+    }).normalize("NFC");
+  };
+  // Link dài đời đầu: nha-trai.html#khach=Cô%20Lan&ma=chữ-ký, vẫn đọc được.
   // Chỉ link có chữ ký (do trang tạo link làm ra) mới hiện phần xác nhận và lời chúc. Không có thì ghi "Quý khách".
   // Thu chữ cho tên vừa một dòng; nhỏ tới mức min mà vẫn không vừa thì mới ngắt dòng.
   const vuaDong = (n, min) => {
@@ -63,9 +74,10 @@
   };
   let khach = "", maKhach = "", khiDoiTen = () => {};
   const datKhach = () => {
-    const phan = location.hash.match(/^#khach=([^&]*)(?:&ma=([0-9a-f]{16}))?/) || [], m = phan[2] || "";
+    const phan = location.hash.match(/^#khach=([^&]*)(?:&ma=([0-9a-f]{16}))?/) || [];
+    const ngan = location.hash.match(/^#([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-([0-9a-h]*)([0-9a-f]{8})$/), m = ngan ? ngan[3] : phan[2] || "";
     let k = "";
-    try { k = decodeURIComponent(phan[1] || ""); } catch (e) {}
+    try { k = ngan ? giaiTen(ngan[1], ngan[2]) : decodeURIComponent(phan[1] || ""); } catch (e) {}
     k = k.replace(/\s+/g, " ").trim().slice(0, 60);
     const bia = $(".loi-moi"), than = $(".moi strong");
     if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || "quý khách"; }
@@ -97,7 +109,7 @@
   if (tl) {
     const q = s => tl.querySelector(s), ben = laTrai ? "Nhà trai" : "Nhà gái", chuc = $("#tl-chuc");
     const nutChon = tl.querySelectorAll(".chon button"), bao = q(".bao"), baoChuc = q(".bao-chuc");
-    let nho, dang = false, dangDoi = false;
+    let nho, dang = false, dangDoi = false, choChuc = false;
     // Mã riêng của máy này: máy trả lời đầu tiên giữ quyền sửa, link chuyển tiếp sang máy khác chỉ xem được thiệp
     let may = "";
     try { may = localStorage.getItem("thiep149-may") || ""; } catch (e) {}
@@ -112,14 +124,14 @@
       // Trả lời rồi thì thu hai nút lại, muốn đổi mới mở ra
       const xong = !!nho.den && !dangDoi;
       q(".chon").hidden = xong; q(".doi-y").hidden = !xong; q(".hoi").lastChild.textContent = xong ? "" : HOI;
-      q(".tiep").hidden = !nho.den; q(".lich").hidden = nho.den !== "Tham dự";
+      q(".lich").hidden = nho.den !== "Tham dự";
       q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
       bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? "Đã xác nhận tham dự.\nHẹn gặp quý khách trong ngày vui!" : "Đã báo không tham dự.\nCảm ơn quý khách đã báo tin.";
     };
     q(".doi-y").onclick = () => { dangDoi = true; ve(); bao.textContent = ""; nutChon[0].focus(); };
     const khoaNho = () => "thiep149-tl-" + ben + "-" + khach;
     const nap = () => {
-      nho = {}; dangDoi = false;
+      nho = {}; dangDoi = choChuc = false; baoChuc.textContent = "";
       try { nho = JSON.parse(localStorage.getItem(khoaNho())) || {}; } catch (e) {}
       tl.hidden = !khach || !maKhach;
       q(".hoi strong").textContent = khach; chuc.value = nho.chuc || ""; ve();
@@ -132,16 +144,18 @@
         const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
         const kq = await r.json();
         if (!kq.ok) throw kq.loi;
-        nho = d; dangDoi = false; cho.textContent = "";
+        nho = d; dangDoi = false; if (d.chuc) { choChuc = false; baoChuc.textContent = ""; } cho.textContent = "";
         try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
         ve();
       } catch (e) { ve(); cho.textContent = LOI[e] || "Chưa gửi được. Quý khách kiểm tra mạng rồi bấm lại giúp ạ."; }
       clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
     };
-    nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den }, bao));
+    nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den, ...(choChuc && chuc.value.trim() ? { chuc: chuc.value.trim() } : {}) }, bao));
     tl.querySelectorAll(".goi-y button").forEach(n => n.onclick = () => { if (!chuc.value.includes(n.textContent)) chuc.value = (chuc.value.trim() + " " + n.textContent).trim(); });
     q(".thu .nut").onclick = async () => {
       if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách chọn hoặc viết một lời chúc ạ."; return chuc.focus(); }
+      // Chưa chọn tham dự hay không thì giữ lời chúc lại, chọn xong gửi cùng một lần
+      if (!nho.den) { choChuc = true; baoChuc.textContent = "Quý khách chọn Tham dự hoặc Không tham dự ở trên, lời chúc sẽ gửi đi cùng ạ."; return q(".hoi").scrollIntoView({ block: "start", behavior: "smooth" }); }
       await gui({ chuc: chuc.value.trim() }, baoChuc);
       if (nho.chuc) q(".phong-bi").scrollIntoView({ block: "center" });
     };

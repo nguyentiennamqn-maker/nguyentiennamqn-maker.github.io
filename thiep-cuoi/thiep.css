@@ -14,6 +14,8 @@ body {
   font-variant-numeric: lining-nums; color: var(--muc); text-align: center;
 }
 body.dong { overflow: hidden; height: 100vh; }
+/* Chưa bấm Mở thiệp thì chỉ thấy bìa */
+body.dong .thiep { visibility: hidden; }
 button, a.nut { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--vang); outline-offset: 3px; }
 img { display: block; }
