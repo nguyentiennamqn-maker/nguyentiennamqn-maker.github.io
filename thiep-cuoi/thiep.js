@@ -99,6 +99,14 @@
     const q = s => tl.querySelector(s), ben = laTrai ? "Nhà trai" : "Nhà gái", chuc = $("#tl-chuc"), nhac = $(".nhac-tl");
     const nutChon = tl.querySelectorAll(".chon button"), bao = q(".bao"), baoChuc = q(".bao-chuc");
     let nho, dang = false, dangThay = false, daMo = false;
+    // Mã riêng của máy này: máy trả lời đầu tiên giữ quyền sửa, link chuyển tiếp sang máy khác chỉ xem được thiệp
+    let may = "";
+    try { may = localStorage.getItem("thiep149-may") || ""; } catch (e) {}
+    if (!may) {
+      may = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+      try { localStorage.setItem("thiep149-may", may); } catch (e) {}
+    }
+    const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: "Link này đã được trả lời trên máy khác. Muốn đổi, quý khách mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ." };
     const veNhac = () => { nhac.hidden = tl.hidden || !daMo || dangThay || !!nho.den; };
     const ve = () => {
       nutChon.forEach(n => n.setAttribute("aria-pressed", n.dataset.den === nho.den));
@@ -116,7 +124,7 @@
     };
     const gui = async (them, cho) => {
       if (dang) return;
-      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
+      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben, may }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
       dang = true; tl.setAttribute("aria-busy", true); cho.textContent = "Đang gửi…";
       try {
         const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
@@ -125,7 +133,7 @@
         nho = d; cho.textContent = "";
         try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
         ve();
-      } catch (e) { ve(); cho.textContent = e === "link" ? "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ." : "Chưa gửi được. Quý khách kiểm tra mạng rồi bấm lại giúp ạ."; }
+      } catch (e) { ve(); cho.textContent = LOI[e] || "Chưa gửi được. Quý khách kiểm tra mạng rồi bấm lại giúp ạ."; }
       clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
     };
     nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den }, bao));
