@@ -16,12 +16,12 @@
   // Nhà gái: phong thư có dấu sáp (kiểu dáng ở nha-gai.css). Nhà trai: tấm biển trên hai cánh cửa.
   document.body.insertAdjacentHTML("afterbegin", (laTrai ? "" : `
     <div class="bia thu-moi"><i class="hoa a"></i><i class="hoa b"></i>
+      <p class="ten ten-bia">${mot.ten} &amp; ${hai.ten}</p>
       <div class="bi-thu"><i class="lung"></i>
         <div class="the"><p>${tenLe}</p><p class="ten">${ten}</p><p>${T.ngay} . ${T.thangNam.replace(" / ", " . ")}</p></div>
         <i class="than hai-ben"></i><i class="than day"></i>
-        <div class="ghi"><p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự ${tenLe}</p><p class="ten">${mot.ten} &amp; ${hai.ten}</p></div>
-        <i class="nap"></i>
-        <button class="sap" id="mo" aria-label="Mở thiệp"><i></i><i></i></button></div>
+        <div class="nap"><i class="trong"></i><div class="ngoai"><button class="sap" id="mo" aria-label="Mở thiệp"></button></div></div></div>
+      <p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự ${tenLe}</p>
       <p class="cham">Chạm vào dấu sáp để mở thiệp</p></div>`) + (!laTrai ? "" : `
     <div class="bia"><div class="canh trai"></div><div class="canh phai"></div>
       <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
@@ -55,7 +55,7 @@
             <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
             <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
           <div class="phong-bi" hidden><div class="bi"><i></i>${hy}</div><p>Lời chúc đã tới tay cô dâu chú rể</p><button class="sua">Sửa lời chúc</button></div></div></section>` : ""}
-      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p>${laTrai ? "" : `<p class="nguon"><a href="nguon-anh-hoa.txt" target="_blank" rel="noopener">Nguồn ảnh hoa</a></p>`}</footer>
+      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -319,14 +319,14 @@
       requestAnimationFrame(di);
     };
     // Chờ mở bìa xong mới cuộn; khách chạm trước lúc đó thì thôi
-    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, laTrai ? 3500 : 5200);
+    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, laTrai ? 3500 : 6400);
   };
 
   $("#mo").onclick = () => {
     $(".bia").classList.add("mo"); document.body.classList.remove("dong");
     $(".thiep").inert = false; am.hidden = false; batNhac(true);
     $("#mo").disabled = true;
-    setTimeout(() => $(".bia").remove(), laTrai ? 1800 : 3500);
+    setTimeout(() => $(".bia").remove(), laTrai ? 1800 : 4700);
     hienDan(); if (laTrai) roi(); tuCuon();
   };
 })();
