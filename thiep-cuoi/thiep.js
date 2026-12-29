@@ -34,14 +34,27 @@
       <section class="phan dem-nguoc"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
       <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album"></div></section>
+      ${T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
+        <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
+        <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
+        <p class="bao" role="status"></p>
+        <div class="tiep" hidden><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
+          <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
+            <div class="goi-y"><button>Trăm năm hạnh phúc!</button><button>Sớm có tin vui nhé!</button><button>Mãi yêu thương, đồng lòng!</button></div>
+            <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
+            <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
+            <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
+          <div class="phong-bi" hidden><div class="bi"><i></i>${hy}</div><p>Lời chúc đã tới tay cô dâu chú rể</p><button class="sua">Sửa lời chúc</button></div></div></section>` : ""}
       <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    ${T.nhanTraLoi ? `<button class="nhac-tl" hidden>Xác nhận tham dự</button>` : ""}
     <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
   const $ = s => document.querySelector(s);
 
-  // Tên khách lấy từ cuối link: ...html#khach=Cô%20Lan. Không có thì ghi "Quý khách".
+  // Tên khách lấy từ cuối link: ...html#khach=Cô%20Lan&ma=chữ-ký.
+  // Chỉ link có chữ ký (do trang tạo link làm ra) mới hiện phần xác nhận và lời chúc. Không có thì ghi "Quý khách".
   // Thu chữ cho tên vừa một dòng; nhỏ tới mức min mà vẫn không vừa thì mới ngắt dòng.
   const vuaDong = (n, min) => {
     n.style.fontSize = n.style.whiteSpace = "";
@@ -49,13 +62,17 @@
     while (n.scrollWidth > n.clientWidth && co > min) n.style.fontSize = --co + "px";
     if (n.scrollWidth > n.clientWidth) n.style.whiteSpace = "normal";
   };
+  let khach = "", maKhach = "", khiDoiTen = () => {};
   const datKhach = () => {
+    const phan = location.hash.match(/^#khach=([^&]*)(?:&ma=([0-9a-f]{16}))?/) || [], m = phan[2] || "";
     let k = "";
-    try { k = decodeURIComponent((location.hash.match(/^#khach=(.*)$/) || [])[1] || ""); } catch (e) {}
+    try { k = decodeURIComponent(phan[1] || ""); } catch (e) {}
     k = k.replace(/\s+/g, " ").trim().slice(0, 60);
     const bia = $(".loi-moi"), than = $(".moi strong");
     if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || "quý khách"; }
     than.textContent = k || "Quý khách";
+    if (k !== khach || m !== maKhach) { khach = k; maKhach = m; khiDoiTen(); }
+    const hoi = $(".hoi strong"); if (hoi) vuaDong(hoi, 22);
     vuaDong(than, 22); if (bia && k) vuaDong(bia.querySelector("strong"), 15);
   };
   datKhach(); document.fonts.ready.then(datKhach);
@@ -74,6 +91,62 @@
       .forEach((n, i) => { o[i].textContent = i ? String(n).padStart(2, "0") : n; });
   };
   const hen = setInterval(dem, 1000); dem();
+
+  // Trả lời một chạm và lời chúc: gửi thẳng vào kho riêng, chỉ trang Hộp thư cưới đọc được.
+  // Máy khách nhớ câu trả lời, nên mở lại thì thấy lựa chọn cũ. Nơi nhận kiểm tra chữ ký rồi mới ghi.
+  const tl = $(".tra-loi");
+  if (tl) {
+    const q = s => tl.querySelector(s), ben = laTrai ? "Nhà trai" : "Nhà gái", chuc = $("#tl-chuc"), nhac = $(".nhac-tl");
+    const nutChon = tl.querySelectorAll(".chon button"), bao = q(".bao"), baoChuc = q(".bao-chuc");
+    let nho, dang = false, dangThay = false, daMo = false;
+    const veNhac = () => { nhac.hidden = tl.hidden || !daMo || dangThay || !!nho.den; };
+    const ve = () => {
+      nutChon.forEach(n => n.setAttribute("aria-pressed", n.dataset.den === nho.den));
+      q(".tiep").hidden = !nho.den; q(".lich").hidden = nho.den !== "Tham dự";
+      q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
+      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? "Hẹn gặp quý khách trong ngày vui!" : "Cảm ơn quý khách đã báo tin.";
+      veNhac();
+    };
+    const khoaNho = () => "thiep149-tl-" + ben + "-" + khach;
+    const nap = () => {
+      nho = {};
+      try { nho = JSON.parse(localStorage.getItem(khoaNho())) || {}; } catch (e) {}
+      tl.hidden = !khach || !maKhach;
+      q(".hoi strong").textContent = khach; chuc.value = nho.chuc || ""; ve();
+    };
+    const gui = async (them, cho) => {
+      if (dang) return;
+      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
+      dang = true; tl.setAttribute("aria-busy", true); cho.textContent = "Đang gửi…";
+      try {
+        const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
+        const kq = await r.json();
+        if (!kq.ok) throw kq.loi;
+        nho = d; cho.textContent = "";
+        try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
+        ve();
+      } catch (e) { ve(); cho.textContent = e === "link" ? "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ." : "Chưa gửi được. Quý khách kiểm tra mạng rồi bấm lại giúp ạ."; }
+      clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
+    };
+    nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den }, bao));
+    tl.querySelectorAll(".goi-y button").forEach(n => n.onclick = () => { if (!chuc.value.includes(n.textContent)) chuc.value = (chuc.value.trim() + " " + n.textContent).trim(); });
+    q(".thu .nut").onclick = async () => {
+      if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách chọn hoặc viết một lời chúc ạ."; return chuc.focus(); }
+      await gui({ chuc: chuc.value.trim() }, baoChuc);
+      if (nho.chuc) q(".phong-bi").scrollIntoView({ block: "center" });
+    };
+    q(".sua").onclick = () => { q(".thu").hidden = false; q(".phong-bi").hidden = true; chuc.focus(); };
+    // iPhone mở thẳng file lịch; máy khác dùng Google Lịch
+    const gioLich = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""), bd = new Date(T.thoiDiem).getTime();
+    q(".lich").href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "ngay-cuoi.ics" :
+      "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`Đám cưới ${T.chuRe} và ${T.coDau}`) +
+      `&dates=${gioLich(bd)}/${gioLich(bd + 72e5)}&location=${diaDiem}`;
+    // Nút nhắc nổi ở chân màn hình, ẩn khi đã tới phần này hoặc đã trả lời
+    nhac.onclick = () => tl.scrollIntoView({ block: "start", behavior: "smooth" });
+    new IntersectionObserver(e => { dangThay = e[0].isIntersecting; veNhac(); }).observe(tl);
+    $("#mo").addEventListener("click", () => setTimeout(() => { daMo = true; veNhac(); }, 1800));
+    khiDoiTen = nap; nap();
+  }
 
   // Album
   const xem = $(".xem"); let hang, conCho = 0;
@@ -171,6 +244,7 @@
     const di = t => {
       if (!chay) return;
       y += Math.min(.1, (t - truoc) / 1000) * 48; truoc = t; scrollTo(0, y);
+      if (tl && !tl.hidden && tl.getBoundingClientRect().top <= 60) return dung(); // dừng ở phần xác nhận cho khách trả lời
       if (y >= document.documentElement.scrollHeight - innerHeight) return dung();
       requestAnimationFrame(di);
     };

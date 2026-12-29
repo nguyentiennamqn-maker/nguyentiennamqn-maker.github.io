@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hộp thư cưới</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="thiep.css?v=5">
+<style>
+  .ht { max-width: 480px; min-height: 100vh; margin: 0 auto; padding: 40px 20px 64px; background: var(--kem); }
+  .ht [hidden] { display: none; }
+  .ht h1 { font-family: var(--ten); font-weight: 400; font-size: 50px; line-height: 1.25; color: var(--do); }
+  .ht form { margin-top: 28px; text-align: left; }
+  .ht label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .ht input { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #a5794a; border-radius: 4px; }
+  .ht .nut { width: 100%; margin-top: 14px; background: var(--do); color: var(--kem); }
+  .ht .nut:hover { background: var(--do-dam); }
+  .ht .nut:disabled { opacity: .7; cursor: default; }
+  #loi:not(:empty) { margin-top: 14px; color: var(--do); }
+  .so { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 24px 0 16px; }
+  .so div { padding: 12px 4px; border-radius: 4px; background: var(--do); color: var(--kem); font-size: 16px; line-height: 1.3; }
+  .so b { display: block; font-size: 38px; font-weight: 500; line-height: 1.15; color: var(--vang); }
+  .loc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .loc button { min-height: 44px; border: 1px solid #a5794a; border-radius: 4px; background: #fff; color: inherit; }
+  .loc button[aria-pressed=true] { border-color: var(--do); color: var(--do); font-weight: 600; box-shadow: inset 0 0 0 1px var(--do); }
+  .la { margin-bottom: 10px; padding: 14px 16px; border: 1px solid #d9bd86; border-radius: 4px; background: #fff; text-align: left; overflow-wrap: anywhere; }
+  .la h2 { font-size: 21px; font-weight: 600; line-height: 1.3; color: var(--do); }
+  .la p { white-space: pre-line; }
+  .la small { display: block; font-size: 16px; color: #75514a; }
+  .la p + small, .la small + p { margin-top: 6px; }
+  .ht :focus-visible { outline: 2px solid var(--do); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="ht">
+  <h1>Hộp thư cưới</h1>
+  <form><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" required>
+    <button class="nut">Mở hộp thư</button></form>
+  <p id="loi" role="status"></p>
+  <div id="trong" hidden>
+    <div class="so"><div><b id="co"></b>Tham dự</div><div><b id="khong"></b>Không tham dự</div><div><b id="chuc"></b>Lời chúc</div></div>
+    <div class="loc"><button data-b="">Tất cả</button><button data-b="Nhà trai">Nhà trai</button><button data-b="Nhà gái">Nhà gái</button></div>
+    <div id="ds"></div>
+    <button class="nut" id="moi">Xem thư mới</button>
+  </div>
+</main>
+<script src="thong-tin.js?v=5"></script>
+<script>
+  const $ = s => document.querySelector(s), LOI = {
+    sai: "Mật khẩu chưa đúng.", khoa: "Nhập sai nhiều lần quá, chờ 10 phút rồi thử lại.", "chua-dat": "Hộp thư chưa được đặt mật khẩu." };
+  let mk = "", thu = [], ben = "";
+  const them = (cha, the, chu) => { const n = document.createElement(the); n.textContent = chu; cha.append(n); };
+  const ve = () => {
+    const ds = thu.filter(t => !ben || t.ben === ben);
+    // Một khách trả lời trên hai máy thì chỉ đếm lần cuối
+    const cuoi = new Map(); [...ds].reverse().forEach(t => cuoi.set(t.ben + "|" + t.ten.toLowerCase(), t.den));
+    const dem = d => [...cuoi.values()].filter(x => x === d).length;
+    $("#co").textContent = dem("Tham dự"); $("#khong").textContent = dem("Không tham dự"); $("#chuc").textContent = ds.filter(t => t.chuc).length;
+    document.querySelectorAll(".loc button").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === ben));
+    $("#ds").replaceChildren(...ds.map(t => {
+      const a = document.createElement("article"); a.className = "la";
+      them(a, "h2", t.ten); them(a, "small", t.den + " · " + t.ben);
+      if (t.chuc) them(a, "p", t.chuc);
+      if (t.luc) them(a, "small", new Date(t.luc).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }));
+      return a;
+    }));
+    if (!ds.length) them($("#ds"), "p", "Chưa có thư nào.");
+  };
+  const tai = async nut => {
+    const chu = nut.textContent; nut.disabled = true; nut.textContent = "Đang mở…"; $("#loi").textContent = "";
+    try {
+      const r = await (await fetch(THONG_TIN.nhanTraLoi, { method: "POST", body: JSON.stringify({ viec: "doc", mk }) })).json();
+      if (!r.ok) throw r.loi;
+      thu = r.ds.sort((a, b) => b.luc.localeCompare(a.luc)); $("form").hidden = true; $("#trong").hidden = false; ve();
+    } catch (e) { $("#loi").textContent = LOI[e] || "Chưa mở được, kiểm tra mạng rồi thử lại."; }
+    nut.disabled = false; nut.textContent = chu;
+  };
+  $("form").onsubmit = e => { e.preventDefault(); mk = $("#mk").value; tai($("form button")); };
+  $("#moi").onclick = e => tai(e.target);
+  document.querySelectorAll(".loc button").forEach(b => b.onclick = () => { ben = b.dataset.b; ve(); });
+</script>
+</body>
+</html>
