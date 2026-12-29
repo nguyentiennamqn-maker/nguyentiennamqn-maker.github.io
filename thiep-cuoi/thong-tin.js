@@ -60,6 +60,6 @@ const THONG_TIN = {
   nhanTraLoi: "https://script.google.com/macros/s/AKfycbwel-tNq3FMX5B520UDJ4snpehMZvkchdb5E_V56Ub-7LqwtpHV5yX84leq4a_3iS1g/exec",
 
   nhac: ["nhac.mp3", "nhac.m4a"],
-  // Thiệp nhà gái: bài Ngày Đầu Tiên, đã cắt bắt đầu từ 1 phút 30
-  nhacGai: ["nhac-gai.mp3"]
+  // Thiệp nhà gái: bài Ngày Đầu Tiên, đã cắt bắt đầu từ giây thứ 9
+  nhacGai: ["nhac-gai.mp3?v=10"]
 };

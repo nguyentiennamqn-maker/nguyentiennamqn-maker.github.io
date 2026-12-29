@@ -55,7 +55,7 @@
             <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
             <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
           <div class="phong-bi" hidden><div class="bi"><i></i>${hy}</div><p>Lời chúc đã tới tay cô dâu chú rể</p><button class="sua">Sửa lời chúc</button></div></div></section>` : ""}
-      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>
+      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p>${laTrai ? "" : `<p class="nguon"><a href="nguon-anh-hoa.txt" target="_blank" rel="noopener">Nguồn ảnh hoa</a></p>`}</footer>
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -277,36 +277,21 @@
     requestAnimationFrame(ve);
   };
 
-  // Nhà gái: cánh hồng rơi, bóng bay lên dọc hai mép để không che chữ
+  // Nhà gái: cánh lan trắng và cánh calla hồng (cắt từ ảnh chụp) rơi chậm
   const roiHoa = () => {
-    const c = $(".bui"), g = c.getContext("2d"), R = Math.random, bong = new Image();
-    bong.src = "anh/bong.webp";
-    const mau = [["#f0596c", "#a9142b"], ["#ffd0d6", "#ee8798"], ["#ffffff", "#f3c6c9"]].map(([sang, dam]) => {
-      const p = document.createElement("canvas"), v = p.getContext("2d"), f = v.createLinearGradient(20, 8, 44, 88);
-      p.width = 64; p.height = 96; f.addColorStop(0, sang); f.addColorStop(1, dam); v.fillStyle = f;
-      v.beginPath(); v.moveTo(32, 92); v.bezierCurveTo(-6, 66, -2, 14, 22, 6); v.quadraticCurveTo(32, 16, 42, 6); v.bezierCurveTo(66, 14, 70, 66, 32, 92); v.fill();
-      return p;
-    });
-    const canh = Array.from({ length: innerWidth > 700 ? 34 : 20 }, (_, i) => ({ m: mau[i % 3], x: R(), y: R() * 1.1, co: 11 + R() * 11, v: .05 + R() * .05, p: R() * 6, q: .5 + R() * .8 }));
-    const qua = Array.from({ length: innerWidth > 700 ? 8 : 4 }, (_, i) => ({ i: i % 3, trai: i % 2, f: R(), y: R() * 1.4, co: 34 + R() * 20, v: .045 + R() * .025, p: R() * 6 }));
+    const c = $(".bui"), g = c.getContext("2d"), R = Math.random, hinh = new Image();
+    hinh.src = "anh/canh-hoa.webp";
+    const canh = Array.from({ length: innerWidth > 700 ? 30 : 15 }, (_, i) => ({ o: i % 3, x: R(), y: R() * 1.1, co: 20 + R() * 16, v: .035 + R() * .035, p: R() * 6, q: .35 + R() * .5 }));
     let truoc = performance.now();
     const ve = t => {
       const dt = Math.min(.1, (t - truoc) / 1000), w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), s = t / 1000; truoc = t;
       if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      const le = Math.max(.06 * w, (w - 480) / 2 - 40);
-      if (bong.naturalWidth) for (const q of qua) {
-        const cao = q.co * 2.6;
-        q.y -= q.v * dt; if (q.y * h < -cao) { q.y = 1.05 + R() * .4; q.f = R(); }
-        const x = q.f * le;
-        g.save(); g.translate((q.trai ? x : w - x) + Math.sin(s * .7 + q.p) * 8, q.y * h); g.rotate(Math.sin(s * .9 + q.p) * .07);
-        g.drawImage(bong, q.i * 200, 0, 200, 520, -q.co / 2, 0, q.co, cao); g.restore();
-      }
-      for (const q of canh) {
-        q.y += q.v * dt; if (q.y > 1.04) { q.y = -.05; q.x = R(); }
-        g.save(); g.translate(q.x * w + Math.sin(s * q.q + q.p) * 26, q.y * h); g.rotate(Math.sin(s * q.q + q.p) * 1.1 + q.p);
-        g.scale(1, .45 + .55 * Math.abs(Math.cos(s * q.q * 1.4 + q.p)));
-        g.drawImage(q.m, -q.co / 2, -q.co * .75, q.co, q.co * 1.5); g.restore();
+      if (hinh.naturalWidth) for (const q of canh) {
+        q.y += q.v * dt; if (q.y > 1.05) { q.y = -.06; q.x = R(); }
+        g.save(); g.translate(q.x * w + Math.sin(s * q.q + q.p) * 30, q.y * h); g.rotate(Math.sin(s * q.q + q.p) * .9 + q.p);
+        g.scale(1, .4 + .6 * Math.abs(Math.cos(s * q.q * 1.3 + q.p)));
+        g.drawImage(hinh, q.o * 160, 0, 160, 160, -q.co / 2, -q.co / 2, q.co, q.co); g.restore();
       }
       requestAnimationFrame(ve);
     };
