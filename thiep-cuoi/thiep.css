@@ -46,6 +46,9 @@ img { display: block; }
 .bien > :not(.nen) { position: relative; }
 .bien .hy { width: 74px; height: 74px; margin: 0; }
 .bien p { padding: 0 34px; }
+.loi-moi { width: 100%; }
+.loi-moi strong { font-weight: inherit; }
+.loi-moi.co-ten strong { display: block; width: 0; min-width: 100%; white-space: nowrap; font-size: 28px; font-weight: 500; line-height: 1.4; color: var(--vang); }
 .bien .ten { white-space: nowrap; font-size: clamp(38px, 12.5vw, 46px); color: var(--vang); padding: 0; }
 .bien .ten span { display: block; }
 .bien .va { font-size: .6em; line-height: 1; }
@@ -76,7 +79,7 @@ img { display: block; }
 .nguoi p + p { margin-top: 4px; }
 
 .moi { padding: 56px 24px 48px; }
-.moi strong { display: block; font-family: var(--ten); font-weight: 400; font-size: 52px; line-height: 1.3; color: var(--do); }
+.moi strong { display: block; white-space: nowrap; font-family: var(--ten); font-weight: 400; font-size: 52px; line-height: 1.3; color: var(--do); }
 
 .tiec { position: relative; background: var(--do); color: var(--kem); padding: 60px 40px 64px; }
 .khung { position: absolute; inset: 14px; border: 1px solid var(--vang); pointer-events: none; }

@@ -16,7 +16,7 @@
       <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
         <path fill="#7d1015" d="M36 0H284A36 36 0 0 0 320 36V504A36 36 0 0 0 284 540H36A36 36 0 0 0 0 504V36A36 36 0 0 0 36 0Z"/>
         <path fill="none" stroke="#ecc987" d="M46 12H274A40 40 0 0 0 308 46V494A40 40 0 0 0 274 528H46A40 40 0 0 0 12 494V46A40 40 0 0 0 46 12Z"/></svg>
-      ${hy}<p>Trân trọng kính mời quý khách tới dự tiệc cưới</p><p class="ten">${ten}</p>
+      ${hy}<p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự tiệc cưới</p><p class="ten">${ten}</p>
       <button class="nut" id="mo">Mở thiệp</button></div></div>
     <main class="thiep" inert>
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
@@ -40,6 +40,26 @@
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
     <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
   const $ = s => document.querySelector(s);
+
+  // Tên khách lấy từ cuối link: ...html#khach=Cô%20Lan. Không có thì ghi "Quý khách".
+  // Thu chữ cho tên vừa một dòng; nhỏ tới mức min mà vẫn không vừa thì mới ngắt dòng.
+  const vuaDong = (n, min) => {
+    n.style.fontSize = n.style.whiteSpace = "";
+    let co = parseFloat(getComputedStyle(n).fontSize);
+    while (n.scrollWidth > n.clientWidth && co > min) n.style.fontSize = --co + "px";
+    if (n.scrollWidth > n.clientWidth) n.style.whiteSpace = "normal";
+  };
+  const datKhach = () => {
+    let k = "";
+    try { k = decodeURIComponent((location.hash.match(/^#khach=(.*)$/) || [])[1] || ""); } catch (e) {}
+    k = k.replace(/\s+/g, " ").trim().slice(0, 60);
+    const bia = $(".loi-moi"), than = $(".moi strong");
+    if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || "quý khách"; }
+    than.textContent = k || "Quý khách";
+    vuaDong(than, 22); if (bia && k) vuaDong(bia.querySelector("strong"), 15);
+  };
+  datKhach(); document.fonts.ready.then(datKhach);
+  addEventListener("hashchange", datKhach); addEventListener("resize", datKhach);
 
   // Đếm ngược
   const o = document.querySelectorAll(".dem b"), dich = new Date(T.thoiDiem).getTime();
