@@ -48,7 +48,7 @@
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-    <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
+    <dialog class="xem"><div class="o-xem"><img alt="Ảnh cưới"></div><button class="nut">Đóng</button></dialog>`);
   const $ = s => document.querySelector(s);
 
   // Link ngắn: /tien-nam-minh-huong/#Co-Lan-c1a2b3c4d = tên không dấu, rồi dấu của từng chữ, rồi 8 ký tự chữ ký.
@@ -167,16 +167,28 @@
   }
 
   // Album
-  const xem = $(".xem"); let soAnh = 0;
+  const xem = $(".xem"), oXem = $(".o-xem"); let soAnh = 0;
+  // Tiền đô la rơi: [mép trái %, bề rộng %, số giây rơi, giây lệch, rơi sau lưng]. Làn rơi sau lưng mờ hết trước khi tới tóc.
+  const LAN = [[0, 12, 7, 0], [1, 10, 8.5, 4.6], [34, 13, 7.5, 2.1], [35, 10, 9, 6.4], [43, 14, 6.5, 4.2], [45, 10, 8, .9], [51, 13, 7.2, 5.6], [53, 10, 9.4, 2.8], [88, 11, 7.8, 1.5], [89, 10, 8.8, 5.9], [2, 9, 9.2, 7.1], [38, 11, 8.2, 7.6], [48, 12, 7.7, 6.8], [88, 10, 9.6, 8.4],
+    [15, 11, 3.4, .4, 1], [22, 10, 4, 2.3, 1], [66, 10, 3.8, 1.2, 1], [76, 11, 3.5, 2.9, 1]];
+  const tienRoi = () => {
+    const t = document.createElement("span"); t.className = "tien"; t.setAttribute("aria-hidden", "true");
+    t.innerHTML = LAN.map(([x, w, s, l, sau], i) => `<i${sau ? ' class="sau"' : ""} style="left:${x}%;width:${w}%;animation-duration:${s}s;animation-delay:-${l}s"><b style="animation-duration:${1.5 + i % 5 * .22}s;animation-delay:-${i * .37}s"></b></i>`).join("");
+    return t;
+  };
   const xepAnh = (cho, ds) => { let hang, conCho = 0; ds.forEach(([k, kieu]) => {
     const b = document.createElement("button"), a = new Image();
     if (kieu) b.className = kieu;
     a.alt = "Ảnh cưới " + ++soAnh; a.loading = "lazy"; a.src = anh(k, 1000);
-    b.onclick = () => { xem.firstElementChild.src = anh(k, 1600); xem.showModal(); };
+    b.onclick = () => {
+      oXem.firstElementChild.src = anh(k, 1600); oXem.querySelector(".tien")?.remove();
+      if (k === T.anhTienRoi) oXem.append(tienRoi());
+      xem.showModal();
+    };
     // Ảnh khác khổ 2:3 rõ rệt thì ô co theo đúng khổ ảnh để không bị xén
     a.onload = () => { const r = a.naturalWidth / a.naturalHeight; if (!kieu && Math.abs(r - 2 / 3) > .03) { b.style.flexGrow = r; b.style.aspectRatio = r; } };
     if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(cho).append(hang); conCho = kieu === "ngang" || kieu === "don" ? 1 : kieu === "ba" ? 3 : 2; }
-    b.append(a); hang.append(b); conCho--;
+    b.append(a); if (k === T.anhTienRoi) b.append(tienRoi()); hang.append(b); conCho--;
   }); };
   xepAnh(".dau-thiep", T.anhDauThiep); xepAnh(".truoc-moi", T.anhTruocMoi); xepAnh(".chinh", T.album);
   xem.onclick = e => { if (e.target.tagName !== "IMG") xem.close(); };

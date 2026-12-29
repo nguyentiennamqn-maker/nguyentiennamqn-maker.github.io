@@ -52,6 +52,9 @@ const THONG_TIN = {
     ["0M7A0003", "ngang"], ["0M7A0056"], ["0M7A0022"]
   ],
 
+  // Ảnh có tiền đô la rơi phủ lên trên (tệp ảnh giữ nguyên). Các làn rơi trong thiep.js đo riêng cho ảnh này để tránh khuôn mặt.
+  anhTienRoi: "0M7A0022",
+
   // Nhạc: chép file bài hát vào cạnh file này, đặt tên nhac.mp3 hoặc nhac.m4a. Chưa có file thì phát bản Canon.
   // Địa chỉ nhận xác nhận tham dự và lời chúc (Google Sheet riêng). Để trống thì thiệp không hiện phần này.
   nhanTraLoi: "https://script.google.com/macros/s/AKfycbwel-tNq3FMX5B520UDJ4snpehMZvkchdb5E_V56Ub-7LqwtpHV5yX84leq4a_3iS1g/exec",
