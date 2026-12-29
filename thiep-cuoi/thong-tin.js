@@ -34,10 +34,11 @@ const THONG_TIN = {
   },
   anhDau: "0M7A9581",      // ảnh lớn đầu thiệp
   anhDoi: "0M7A9721",      // ảnh ngang nguyên vẹn, phía trên tên cô dâu chú rể
-  // Album: "ngang" chiếm cả hàng, "ba" xếp 3 ảnh một hàng, còn lại 2 ảnh một hàng
+  // Ảnh hoa trắng xanh nằm ở đầu thiệp: ngay dưới ảnh ngang, và ngay trước lời kính mời
+  anhDauThiep: [["0M7A9679"], ["0M7A9689"]],
+  anhTruocMoi: [["0M7A9754", "don"]],
+  // Album: "ngang" hoặc "don" chiếm cả hàng, "ba" xếp 3 ảnh một hàng, còn lại 2 ảnh một hàng
   album: [
-    // Váy trắng
-    ["0M7A9581"], ["0M7A9754"], ["0M7A9679"], ["0M7A9689"],
     // Phông đỏ
     ["0M7A9878", "ngang"], ["0M7A9818", "ba"], ["0M7A9901", "ba"], ["0M7A9918", "ba"],
     // Áo dài

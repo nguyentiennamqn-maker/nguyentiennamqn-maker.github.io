@@ -21,7 +21,7 @@
     <main class="thiep" inert>
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
         <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
-      <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div></section>
+      <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="album dau-thiep"></div><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div><div class="album truoc-moi"></div></section>
       <section class="moi"><p>Trân trọng kính mời</p><strong>Quý khách</strong></section>
       <section class="tiec"><div class="khung">${goc}</div>${hy}
         <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p class="hai-ten">${T.chuRe} và ${T.coDau}</p>
@@ -33,11 +33,11 @@
         <a class="nut" href="https://www.google.com/maps/search/?api=1&query=${diaDiem}" target="_blank" rel="noopener">Xem đường đi</a></section>
       <section class="phan dem-nguoc"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
-      <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album"></div></section>
+      <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album chinh"></div></section>
       ${T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
         <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
         <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
-        <p class="bao" role="status"></p>
+        <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
         <div class="tiep" hidden><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
           <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
             <div class="goi-y"><button>Trăm năm hạnh phúc!</button><button>Sớm có tin vui nhé!</button><button>Mãi yêu thương, đồng lòng!</button></div>
@@ -49,7 +49,6 @@
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-    ${T.nhanTraLoi ? `<button class="nhac-tl" hidden>Xác nhận tham dự</button>` : ""}
     <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
   const $ = s => document.querySelector(s);
 
@@ -96,9 +95,9 @@
   // Máy khách nhớ câu trả lời, nên mở lại thì thấy lựa chọn cũ. Nơi nhận kiểm tra chữ ký rồi mới ghi.
   const tl = $(".tra-loi");
   if (tl) {
-    const q = s => tl.querySelector(s), ben = laTrai ? "Nhà trai" : "Nhà gái", chuc = $("#tl-chuc"), nhac = $(".nhac-tl");
+    const q = s => tl.querySelector(s), ben = laTrai ? "Nhà trai" : "Nhà gái", chuc = $("#tl-chuc");
     const nutChon = tl.querySelectorAll(".chon button"), bao = q(".bao"), baoChuc = q(".bao-chuc");
-    let nho, dang = false, dangThay = false, daMo = false;
+    let nho, dang = false, dangDoi = false;
     // Mã riêng của máy này: máy trả lời đầu tiên giữ quyền sửa, link chuyển tiếp sang máy khác chỉ xem được thiệp
     let may = "";
     try { may = localStorage.getItem("thiep149-may") || ""; } catch (e) {}
@@ -106,18 +105,21 @@
       may = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
       try { localStorage.setItem("thiep149-may", may); } catch (e) {}
     }
+    const HOI = q(".hoi").lastChild.textContent;
     const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: "Link này đã được trả lời trên máy khác. Muốn đổi, quý khách mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ." };
-    const veNhac = () => { nhac.hidden = tl.hidden || !daMo || dangThay || !!nho.den; };
     const ve = () => {
       nutChon.forEach(n => n.setAttribute("aria-pressed", n.dataset.den === nho.den));
+      // Trả lời rồi thì thu hai nút lại, muốn đổi mới mở ra
+      const xong = !!nho.den && !dangDoi;
+      q(".chon").hidden = xong; q(".doi-y").hidden = !xong; q(".hoi").lastChild.textContent = xong ? "" : HOI;
       q(".tiep").hidden = !nho.den; q(".lich").hidden = nho.den !== "Tham dự";
       q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
-      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? "Hẹn gặp quý khách trong ngày vui!" : "Cảm ơn quý khách đã báo tin.";
-      veNhac();
+      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? "Đã xác nhận tham dự.\nHẹn gặp quý khách trong ngày vui!" : "Đã báo không tham dự.\nCảm ơn quý khách đã báo tin.";
     };
+    q(".doi-y").onclick = () => { dangDoi = true; ve(); bao.textContent = ""; nutChon[0].focus(); };
     const khoaNho = () => "thiep149-tl-" + ben + "-" + khach;
     const nap = () => {
-      nho = {};
+      nho = {}; dangDoi = false;
       try { nho = JSON.parse(localStorage.getItem(khoaNho())) || {}; } catch (e) {}
       tl.hidden = !khach || !maKhach;
       q(".hoi strong").textContent = khach; chuc.value = nho.chuc || ""; ve();
@@ -130,7 +132,7 @@
         const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
         const kq = await r.json();
         if (!kq.ok) throw kq.loi;
-        nho = d; cho.textContent = "";
+        nho = d; dangDoi = false; cho.textContent = "";
         try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
         ve();
       } catch (e) { ve(); cho.textContent = LOI[e] || "Chưa gửi được. Quý khách kiểm tra mạng rồi bấm lại giúp ạ."; }
@@ -149,25 +151,22 @@
     q(".lich").href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "ngay-cuoi.ics" :
       "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`Đám cưới ${T.chuRe} và ${T.coDau}`) +
       `&dates=${gioLich(bd)}/${gioLich(bd + 72e5)}&location=${diaDiem}`;
-    // Nút nhắc nổi ở chân màn hình, ẩn khi đã tới phần này hoặc đã trả lời
-    nhac.onclick = () => tl.scrollIntoView({ block: "start", behavior: "smooth" });
-    new IntersectionObserver(e => { dangThay = e[0].isIntersecting; veNhac(); }).observe(tl);
-    $("#mo").addEventListener("click", () => setTimeout(() => { daMo = true; veNhac(); }, 1800));
     khiDoiTen = nap; nap();
   }
 
   // Album
-  const xem = $(".xem"); let hang, conCho = 0;
-  T.album.forEach(([k, kieu], i) => {
+  const xem = $(".xem"); let soAnh = 0;
+  const xepAnh = (cho, ds) => { let hang, conCho = 0; ds.forEach(([k, kieu]) => {
     const b = document.createElement("button"), a = new Image();
     if (kieu) b.className = kieu;
-    a.alt = "Ảnh cưới " + (i + 1); a.loading = "lazy"; a.src = anh(k, 1000);
+    a.alt = "Ảnh cưới " + ++soAnh; a.loading = "lazy"; a.src = anh(k, 1000);
     b.onclick = () => { xem.firstElementChild.src = anh(k, 1600); xem.showModal(); };
     // Ảnh khác khổ 2:3 rõ rệt thì ô co theo đúng khổ ảnh để không bị xén
     a.onload = () => { const r = a.naturalWidth / a.naturalHeight; if (!kieu && Math.abs(r - 2 / 3) > .03) { b.style.flexGrow = r; b.style.aspectRatio = r; } };
-    if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(".album").append(hang); conCho = kieu === "ngang" ? 1 : kieu === "ba" ? 3 : 2; }
+    if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(cho).append(hang); conCho = kieu === "ngang" || kieu === "don" ? 1 : kieu === "ba" ? 3 : 2; }
     b.append(a); hang.append(b); conCho--;
-  });
+  }); };
+  xepAnh(".dau-thiep", T.anhDauThiep); xepAnh(".truoc-moi", T.anhTruocMoi); xepAnh(".chinh", T.album);
   xem.onclick = e => { if (e.target.tagName !== "IMG") xem.close(); };
 
   // Nhạc: Canon cung Rê trưởng (Pachelbel) do trình duyệt tự đàn, hoặc file mp3
@@ -193,18 +192,21 @@
       luc += 2; hopAm++;
     }
   };
-  const batNhac = bat => {
-    am.setAttribute("aria-pressed", bat);
-    if (T.nhac.length) {
-      if (!mp3) {
-        mp3 = new Audio(T.nhac[0]); mp3.loop = true;
+  // Tải nhạc ngay từ lúc còn ở bìa để bấm Mở thiệp là có tiếng
+  const taiNhac = () => {
+        mp3 = new Audio(T.nhac[0]); mp3.loop = true; mp3.preload = "auto";
         // Không có file này thì thử file kế tiếp; hết file thì tắt, bấm nút loa để thử lại
         mp3.onerror = () => {
           const dangBat = am.getAttribute("aria-pressed") === "true";
           if (++thuFile < T.nhac.length) { mp3.src = T.nhac[thuFile]; if (dangBat) batNhac(true); }
           else { mp3 = null; thuFile = 0; am.setAttribute("aria-pressed", false); }
         };
-      }
+  };
+  if (T.nhac.length) taiNhac();
+  const batNhac = bat => {
+    am.setAttribute("aria-pressed", bat);
+    if (T.nhac.length) {
+      if (!mp3) taiNhac();
       return bat ? mp3.play().catch(e => { if (e.name === "NotAllowedError") am.setAttribute("aria-pressed", false); }) : mp3.pause();
     }
     clearInterval(lich);
@@ -223,9 +225,6 @@
   });
 
   // Hạt vàng rơi nhẹ
-  // Máy đã tắt hiệu ứng chuyển động thì bỏ hiệu ứng; thêm ?hieuung vào cuối link để vẫn xem đủ
-  const it = matchMedia("(prefers-reduced-motion: reduce)").matches && !new URLSearchParams(location.search).has("hieuung");
-  document.documentElement.classList.toggle("it-dong", it);
   const roi = () => {
     const c = $(".bui"), g = c.getContext("2d");
     const hat = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 2.6, v: .03 + Math.random() * .04, p: Math.random() * 6 }));
@@ -243,9 +242,15 @@
     requestAnimationFrame(ve);
   };
 
+  // Chữ và ảnh hiện dần khi cuộn tới. Hiệu ứng luôn bật trên mọi máy theo ý cô dâu chú rể.
+  const hienDan = () => {
+    const mat = new IntersectionObserver(ds => ds.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ro"); mat.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".thiep section > :not(.album):not(.khung), .album button, .ket > *").forEach(n => { n.classList.add("hien"); mat.observe(n); });
+  };
+
   // Thiệp tự cuộn chậm; khách chạm, lăn chuột hoặc bấm phím thì dừng hẳn
   const tuCuon = () => {
-    let chay = true, y = scrollY, truoc = performance.now();
+    let chay = true, y, truoc;
     const su = ["wheel", "touchstart", "pointerdown", "keydown"];
     const dung = () => { chay = false; su.forEach(e => removeEventListener(e, dung)); };
     su.forEach(e => addEventListener(e, dung, { passive: true }));
@@ -256,13 +261,14 @@
       if (y >= document.documentElement.scrollHeight - innerHeight) return dung();
       requestAnimationFrame(di);
     };
-    requestAnimationFrame(di);
+    // Chờ mở bìa xong mới cuộn; khách chạm trước lúc đó thì thôi
+    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, 3500);
   };
 
   $("#mo").onclick = () => {
     $(".bia").classList.add("mo"); document.body.classList.remove("dong");
     $(".thiep").inert = false; am.hidden = false; batNhac(true);
     setTimeout(() => $(".bia").remove(), 1800);
-    if (!it) { roi(); setTimeout(tuCuon, 3500); }
+    hienDan(); roi(); tuCuon();
   };
 })();
