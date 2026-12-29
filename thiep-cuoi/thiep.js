@@ -40,7 +40,6 @@
         <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
         <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
           <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
-            <div class="goi-y"><button>Trăm năm hạnh phúc!</button><button>Sớm có tin vui nhé!</button><button>Mãi yêu thương, đồng lòng!</button></div>
             <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
             <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
             <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
@@ -151,9 +150,8 @@
       clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
     };
     nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den, ...(choChuc && chuc.value.trim() ? { chuc: chuc.value.trim() } : {}) }, bao));
-    tl.querySelectorAll(".goi-y button").forEach(n => n.onclick = () => { if (!chuc.value.includes(n.textContent)) chuc.value = (chuc.value.trim() + " " + n.textContent).trim(); });
     q(".thu .nut").onclick = async () => {
-      if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách chọn hoặc viết một lời chúc ạ."; return chuc.focus(); }
+      if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách viết giúp một lời chúc ạ."; return chuc.focus(); }
       // Chưa chọn tham dự hay không thì giữ lời chúc lại, chọn xong gửi cùng một lần
       if (!nho.den) { choChuc = true; baoChuc.textContent = "Quý khách chọn Tham dự hoặc Không tham dự ở trên, lời chúc sẽ gửi đi cùng ạ."; return q(".hoi").scrollIntoView({ block: "start", behavior: "smooth" }); }
       await gui({ chuc: chuc.value.trim() }, baoChuc);

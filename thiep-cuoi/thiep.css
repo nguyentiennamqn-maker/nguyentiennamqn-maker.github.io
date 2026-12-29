@@ -126,9 +126,6 @@ img { display: block; }
 .bao { white-space: pre-line; }
 .lich { display: inline-block; min-height: 44px; padding: 8px 12px; color: var(--do); text-decoration: underline; }
 .thu { margin-top: 28px; }
-.goi-y { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.goi-y button { min-height: 44px; padding: 4px 12px; border: 1px solid #c9a35c; border-radius: 4px; background: none; color: inherit; }
-.goi-y button:hover { background: #fff3d6; }
 .rieng { margin: 6px 0 16px; font-size: 17px; color: #75514a; text-align: left; }
 .tra-loi .nut { display: block; width: 100%; background: var(--do); color: var(--kem); }
 .tra-loi .nut:hover { background: var(--do-dam); }
