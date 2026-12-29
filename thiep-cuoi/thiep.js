@@ -1,0 +1,163 @@
+(() => {
+  const T = THONG_TIN, laTrai = document.body.dataset.ben === "trai";
+  const hy = `<svg class="hy" viewBox="0 0 100 100" aria-hidden="true"><path d="M5 13H95M27 3V26M73 3V26M12 26H42M58 26H88M14 35H40V48H14ZM60 35H86V48H60ZM20 52L23 61M34 52L31 61M66 52L69 61M80 52L77 61M3 64H97M12 75H42V94H12ZM58 75H88V94H58Z"/></svg>`;
+  const goc = ["a", "b", "c", "d"].map(k => `<svg class="goc ${k}" viewBox="0 0 46 46" aria-hidden="true"><path stroke="none" d="M0 0H46V46H0Z"/><path fill="none" d="M46 1H1V46M46 9H9V46M9 37H37V9M17 29H29V17H17V23"/></svg>`).join("");
+  const re = { ten: T.chuRe, ho: "Nhà trai", cm: T.nhaTrai }, dau = { ten: T.coDau, ho: "Nhà gái", cm: T.nhaGai };
+  const [mot, hai] = laTrai ? [re, dau] : [dau, re];
+  const tenLe = laTrai ? T.tenLe.trai : T.tenLe.gai;
+  const ten = `<span>${mot.ten}</span><span class="va">&amp;</span><span>${hai.ten}</span>`;
+  const anh = (k, w) => T.anhTuDrive ? `https://drive.google.com/thumbnail?id=${T.anh[k]}&sz=w${w}` : `anh/${k}.jpg`;
+  const nguoi = h => `<div class="nguoi"><div class="chan-dung ${h === dau ? "phai" : ""}"><img src="${anh(T.anhChanDung, 1200)}" alt="${h.ten}"></div>
+    <div><h2>${h === re ? "Chú rể" : "Cô dâu"}</h2><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div></div>`;
+  const diaDiem = encodeURIComponent([T.noi, ...T.diaChi].join(", "));
+
+  document.body.classList.add("dong");
+  document.body.insertAdjacentHTML("afterbegin", `
+    <div class="bia"><div class="canh trai"></div><div class="canh phai"></div>
+      <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#7d1015" d="M36 0H284A36 36 0 0 0 320 36V504A36 36 0 0 0 284 540H36A36 36 0 0 0 0 504V36A36 36 0 0 0 36 0Z"/>
+        <path fill="none" stroke="#ecc987" d="M46 12H274A40 40 0 0 0 308 46V494A40 40 0 0 0 274 528H46A40 40 0 0 0 12 494V46A40 40 0 0 0 46 12Z"/></svg>
+      ${hy}<p>Trân trọng kính mời quý khách tới dự tiệc cưới</p><p class="ten">${ten}</p>
+      <button class="nut" id="mo">Mở thiệp</button></div></div>
+    <main class="thiep" inert>
+      <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
+        <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
+      <section class="doi">${nguoi(mot)}${nguoi(hai)}</section>
+      <section class="moi"><p>Trân trọng kính mời</p><strong>Quý khách</strong></section>
+      <section class="tiec"><div class="khung">${goc}</div>${hy}
+        <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p>của con chúng tôi</p>
+        <div class="ngay"><div>${T.thu}</div><strong>${T.ngay}</strong><div>${T.thangNam}</div></div>
+        <p class="gio">Vào hồi ${T.gio}</p><p>(${T.amLich})</p>
+        <p class="noi">${T.noi}</p><p>${T.diaChi.join("<br>")}</p></section>
+      <section class="phan"><h2>Đường tới nhà hàng</h2>
+        <iframe class="ban-do" title="Bản đồ ${T.noi}" loading="lazy" src="https://www.google.com/maps?q=${diaDiem}&hl=vi&z=15&output=embed"></iframe>
+        <a class="nut" href="https://www.google.com/maps/search/?api=1&query=${diaDiem}" target="_blank" rel="noopener">Xem đường đi</a></section>
+      <section class="phan dem-nguoc"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
+        ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
+      <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album"></div></section>
+      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>
+    </main>
+    <canvas class="bui" aria-hidden="true"></canvas>
+    <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <dialog class="xem"><img alt="Ảnh cưới"><button class="nut">Đóng</button></dialog>`);
+  const $ = s => document.querySelector(s);
+
+  // Đếm ngược
+  const o = document.querySelectorAll(".dem b"), dich = new Date(T.thoiDiem).getTime();
+  const dem = () => {
+    const s = Math.floor((dich - Date.now()) / 1000);
+    if (s <= 0) {
+      $(".dem").hidden = true; $(".dem").style.display = "none";
+      $("#dem-tua").textContent = "Cảm ơn quý khách đã chung vui cùng gia đình";
+      return clearInterval(hen);
+    }
+    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
+      .forEach((n, i) => { o[i].textContent = i ? String(n).padStart(2, "0") : n; });
+  };
+  const hen = setInterval(dem, 1000); dem();
+
+  // Album
+  const xem = $(".xem");
+  T.album.forEach(([k, kieu], i) => {
+    const b = document.createElement("button"), a = new Image();
+    if (kieu) b.className = kieu;
+    a.alt = "Ảnh cưới " + (i + 1); a.loading = "lazy"; a.src = anh(k, 1000);
+    b.onclick = () => { xem.firstElementChild.src = anh(k, 1600); xem.showModal(); };
+    b.append(a); $(".album").append(b);
+  });
+  xem.onclick = e => { if (e.target.tagName !== "IMG") xem.close(); };
+
+  // Nhạc: Canon cung Rê trưởng (Pachelbel) do trình duyệt tự đàn, hoặc file mp3
+  const am = $(".am"); let ctx, loa, hopAm = 0, luc = 0, lich, mp3, thuFile = 0;
+  const HOP_AM = [[38, 45, 54], [45, 52, 61], [47, 54, 62], [42, 49, 57], [43, 50, 59], [38, 45, 54], [43, 50, 59], [45, 52, 61]];
+  const GIAI_DIEU = [
+    [[78], [76], [74], [73], [71], [69], [71], [73]],
+    [[74], [73], [71], [69], [67], [66], [67], [64]],
+    [[74, 78], [81, 79], [78, 74], [78, 76], [74, 71], [74, 81], [79, 83], [81, 79]]
+  ];
+  const not = (m, t, dai, to) => {
+    const g = ctx.createGain(), w = ctx.createOscillator();
+    w.type = "triangle"; w.frequency.value = 440 * 2 ** ((m - 69) / 12);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .015);
+    g.gain.exponentialRampToValueAtTime(.0005, t + dai);
+    w.connect(g).connect(loa); w.start(t); w.stop(t + dai);
+  };
+  const xep = () => {
+    while (luc < ctx.currentTime + 2.5) {
+      const h = HOP_AM[hopAm % 8], d = GIAI_DIEU[Math.floor(hopAm / 8) % 3][hopAm % 8];
+      [h[0], h[1], h[2], h[1]].forEach((m, i) => not(m + 12, luc + i * .5, 1.8, .10));
+      d.forEach((m, i) => not(m, luc + i * 2 / d.length, 2.4, .16));
+      luc += 2; hopAm++;
+    }
+  };
+  const batNhac = bat => {
+    am.setAttribute("aria-pressed", bat);
+    if (thuFile < T.nhac.length) {
+      if (!mp3) {
+        mp3 = new Audio(T.nhac[0]); mp3.loop = true;
+        // Không có file này thì thử file kế tiếp, hết file thì đàn bản Canon
+        mp3.onerror = () => {
+          if (++thuFile < T.nhac.length) mp3.src = T.nhac[thuFile];
+          if (am.getAttribute("aria-pressed") === "true") batNhac(true);
+        };
+      }
+      return bat ? mp3.play().catch(e => { if (e.name === "NotAllowedError") am.setAttribute("aria-pressed", false); }) : mp3.pause();
+    }
+    clearInterval(lich);
+    if (!bat) return ctx && ctx.suspend();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      loa = ctx.createGain(); loa.gain.value = .55; loa.connect(ctx.destination); luc = ctx.currentTime + .15;
+    }
+    ctx.resume(); xep(); lich = setInterval(xep, 700);
+  };
+  let nhoBat = false;
+  am.onclick = () => batNhac(am.getAttribute("aria-pressed") !== "true");
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { nhoBat = am.getAttribute("aria-pressed") === "true"; if (nhoBat) batNhac(false); }
+    else if (nhoBat) batNhac(true);
+  });
+
+  // Hạt vàng rơi nhẹ
+  // Máy đã tắt hiệu ứng chuyển động thì bỏ hiệu ứng; thêm ?hieuung vào cuối link để vẫn xem đủ
+  const it = matchMedia("(prefers-reduced-motion: reduce)").matches && !new URLSearchParams(location.search).has("hieuung");
+  document.documentElement.classList.toggle("it-dong", it);
+  const roi = () => {
+    const c = $(".bui"), g = c.getContext("2d");
+    const hat = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 2.6, v: .03 + Math.random() * .04, p: Math.random() * 6 }));
+    let truoc = performance.now();
+    const ve = t => {
+      const dt = Math.min(.1, (t - truoc) / 1000), w = innerWidth, h = innerHeight; truoc = t;
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      g.clearRect(0, 0, w, h); g.fillStyle = "rgba(236,190,100,.75)";
+      for (const q of hat) {
+        q.y += q.v * dt; if (q.y > 1.02) { q.y = -.02; q.x = Math.random(); }
+        g.beginPath(); g.arc(q.x * w + Math.sin(t / 1400 + q.p) * 12, q.y * h, q.r, 0, 7); g.fill();
+      }
+      requestAnimationFrame(ve);
+    };
+    requestAnimationFrame(ve);
+  };
+
+  // Thiệp tự cuộn chậm; khách chạm, lăn chuột hoặc bấm phím thì dừng hẳn
+  const tuCuon = () => {
+    let chay = true, y = scrollY, truoc = performance.now();
+    const su = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const dung = () => { chay = false; su.forEach(e => removeEventListener(e, dung)); };
+    su.forEach(e => addEventListener(e, dung, { passive: true }));
+    const di = t => {
+      if (!chay) return;
+      y += Math.min(.1, (t - truoc) / 1000) * 48; truoc = t; scrollTo(0, y);
+      if (y >= document.documentElement.scrollHeight - innerHeight) return dung();
+      requestAnimationFrame(di);
+    };
+    requestAnimationFrame(di);
+  };
+
+  $("#mo").onclick = () => {
+    $(".bia").classList.add("mo"); document.body.classList.remove("dong");
+    $(".thiep").inert = false; am.hidden = false; batNhac(true);
+    setTimeout(() => $(".bia").remove(), 1800);
+    if (!it) { roi(); setTimeout(tuCuon, 3500); }
+  };
+})();

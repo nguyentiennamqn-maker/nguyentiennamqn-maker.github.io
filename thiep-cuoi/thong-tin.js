@@ -1,0 +1,45 @@
+// Thông tin đám cưới dùng chung cho cả 2 thiệp. Sửa ở đây thì cả 2 thiệp cùng đổi.
+const THONG_TIN = {
+  chuRe: "Tiến Nam",
+  coDau: "Minh Hường",
+  nhaTrai: { ong: "Nguyễn Minh Trường", ba: "Mai Thị Nguồn" },
+  nhaGai: { ong: "Đinh Văn Cơ", ba: "Trần Thị Ngoan" },
+  // Tên lễ in trên từng thiệp
+  tenLe: { trai: "Lễ Thành Hôn", gai: "Lễ Vu Quy" },
+  thoiDiem: "2027-01-16T11:00:00+07:00",
+  gio: "11h00",
+  thu: "Thứ Bảy",
+  ngay: "16",
+  thangNam: "01 / 2027",
+  amLich: "Tức ngày 09 tháng 12 năm Bính Ngọ",
+  noi: "Nhà hàng Trường Nguyệt 1",
+  diaChi: ["Số 513 Trần Quốc Tảng", "Phường Cửa Ông", "Thành phố Quảng Ninh"],
+
+  // true: lấy ảnh thẳng từ thư mục Drive của bên photo (bản nháp)
+  // false: lấy ảnh trong thư mục "anh" cạnh file này (bản gửi khách)
+  anhTuDrive: false,
+  anh: {
+    "0M7A0003": "1EUHiHXnpP1Kw9TvMA_9jVkeYxPiVuVPA",
+    "0M7A0022": "1ODPskUz7D-nxyRjalEgaEeGL0doIoJw8",
+    "0M7A0056": "1egUycmKfkX9zU0KCk59HHzEbl-LkiC4w",
+    "0M7A9581": "1muSGNjCqT_E8J5kDuHAg0KUQEU3BrAut",
+    "0M7A9679": "1cCWVjVBa7J0q8yiY5Y1xx5FY_2McPTX8",
+    "0M7A9689": "1v7aLBI-lGWZUDOtbJZ2MzA0MxiOW3IIi",
+    "0M7A9721": "19gBh2QOthAiQhNOvLJqAaoE86RVruRZn",
+    "0M7A9754": "1po1N3YfaOdn1ALbis84a2wc6CWNllogz",
+    "0M7A9818": "12av-C5QNd0p9rThoUkQ7YxgqoRSFp1N_",
+    "0M7A9878": "1kuXoBeBDeMxcetwKL7kP7eR-kl9xgvsY",
+    "0M7A9901": "1ezCq6DHRnfo-IZTtZBKgr1SqkfBjKCX9",
+    "0M7A9918": "1qkF7yaKFpzEQM_Np20BgufuSSzmV0hRL"
+  },
+  anhDau: "0M7A0056",      // ảnh lớn đầu thiệp
+  anhChanDung: "0M7A0022", // nửa trái là chú rể, nửa phải là cô dâu
+  // Album: "ngang" chiếm cả hàng, ảnh dọc xếp 2 ảnh một hàng
+  album: [
+    ["0M7A0003", "ngang"], ["0M7A9581"], ["0M7A9754"], ["0M7A9679"], ["0M7A9689"], ["0M7A9721", "ngang"],
+    ["0M7A9818"], ["0M7A9901"], ["0M7A9878", "ngang"], ["0M7A9918"], ["0M7A0022"]
+  ],
+
+  // Nhạc: chép file bài hát vào cạnh file này, đặt tên nhac.mp3 hoặc nhac.m4a. Chưa có file thì phát bản Canon.
+  nhac: []
+};
