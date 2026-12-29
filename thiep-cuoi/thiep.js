@@ -10,21 +10,32 @@
   const nguoi = h => `<div><h2>${h === re ? "Chú rể" : "Cô dâu"}</h2><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div>`;
   const diaDiem = encodeURIComponent([T.noi, ...T.diaChi].join(", "));
 
+  const NHAC = laTrai ? T.nhac : T.nhacGai;
+
   document.body.classList.add("dong");
-  document.body.insertAdjacentHTML("afterbegin", `
+  // Nhà gái: phong thư có dấu sáp (kiểu dáng ở nha-gai.css). Nhà trai: tấm biển trên hai cánh cửa.
+  document.body.insertAdjacentHTML("afterbegin", (laTrai ? "" : `
+    <div class="bia thu-moi"><i class="hoa a"></i><i class="hoa b"></i>
+      <div class="bi-thu"><i class="lung"></i>
+        <div class="the"><p>${tenLe}</p><p class="ten">${ten}</p><p>${T.ngay} . ${T.thangNam.replace(" / ", " . ")}</p></div>
+        <i class="than hai-ben"></i><i class="than day"></i>
+        <div class="ghi"><p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự ${tenLe}</p><p class="ten">${mot.ten} &amp; ${hai.ten}</p></div>
+        <i class="nap"></i>
+        <button class="sap" id="mo" aria-label="Mở thiệp"><i></i><i></i></button></div>
+      <p class="cham">Chạm vào dấu sáp để mở thiệp</p></div>`) + (!laTrai ? "" : `
     <div class="bia"><div class="canh trai"></div><div class="canh phai"></div>
       <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
         <path fill="#7d1015" d="M36 0H284A36 36 0 0 0 320 36V504A36 36 0 0 0 284 540H36A36 36 0 0 0 0 504V36A36 36 0 0 0 36 0Z"/>
         <path fill="none" stroke="#ecc987" d="M46 12H274A40 40 0 0 0 308 46V494A40 40 0 0 0 274 528H46A40 40 0 0 0 12 494V46A40 40 0 0 0 46 12Z"/></svg>
       ${hy}<p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự tiệc cưới</p><p class="ten">${ten}</p>
-      <button class="nut" id="mo">Mở thiệp</button></div></div>
+      <button class="nut" id="mo">Mở thiệp</button></div></div>`) + `
     <main class="thiep" inert>
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
         <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
       <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="album dau-thiep"></div><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div><div class="album truoc-moi"></div></section>
       <section class="moi"><p>Trân trọng kính mời</p><strong>Quý khách</strong></section>
       <section class="tiec"><div class="khung">${goc}</div>${hy}
-        <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p class="hai-ten">${T.chuRe} và ${T.coDau}</p>
+        <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p class="hai-ten">${mot.ten} và ${hai.ten}</p>
         <div class="ngay"><div>${T.thu}</div><strong>${T.ngay}</strong><div>${T.thangNam}</div></div>
         <p class="gio">Vào hồi ${T.gio}</p><p class="am-lich">(${T.amLich})</p>
         <p class="noi">${T.noi}</p><p>${T.diaChi.join("<br>")}</p></section>
@@ -161,7 +172,7 @@
     // iPhone mở thẳng file lịch; máy khác dùng Google Lịch
     const gioLich = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""), bd = new Date(T.thoiDiem).getTime();
     q(".lich").href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "ngay-cuoi.ics" :
-      "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`Đám cưới ${T.chuRe} và ${T.coDau}`) +
+      "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`Đám cưới ${mot.ten} và ${hai.ten}`) +
       `&dates=${gioLich(bd)}/${gioLich(bd + 72e5)}&location=${diaDiem}`;
     khiDoiTen = nap; nap();
   }
@@ -218,18 +229,18 @@
   };
   // Tải nhạc ngay từ lúc còn ở bìa để bấm Mở thiệp là có tiếng
   const taiNhac = () => {
-        mp3 = new Audio(T.nhac[0]); mp3.loop = true; mp3.preload = "auto";
+        mp3 = new Audio(NHAC[0]); mp3.loop = true; mp3.preload = "auto";
         // Không có file này thì thử file kế tiếp; hết file thì tắt, bấm nút loa để thử lại
         mp3.onerror = () => {
           const dangBat = am.getAttribute("aria-pressed") === "true";
-          if (++thuFile < T.nhac.length) { mp3.src = T.nhac[thuFile]; if (dangBat) batNhac(true); }
+          if (++thuFile < NHAC.length) { mp3.src = NHAC[thuFile]; if (dangBat) batNhac(true); }
           else { mp3 = null; thuFile = 0; am.setAttribute("aria-pressed", false); }
         };
   };
-  if (T.nhac.length) taiNhac();
+  if (NHAC.length) taiNhac();
   const batNhac = bat => {
     am.setAttribute("aria-pressed", bat);
-    if (T.nhac.length) {
+    if (NHAC.length) {
       if (!mp3) taiNhac();
       return bat ? mp3.play().catch(e => { if (e.name === "NotAllowedError") am.setAttribute("aria-pressed", false); }) : mp3.pause();
     }
@@ -266,6 +277,43 @@
     requestAnimationFrame(ve);
   };
 
+  // Nhà gái: cánh hồng rơi, bóng bay lên dọc hai mép để không che chữ
+  const roiHoa = () => {
+    const c = $(".bui"), g = c.getContext("2d"), R = Math.random, bong = new Image();
+    bong.src = "anh/bong.webp";
+    const mau = [["#f0596c", "#a9142b"], ["#ffd0d6", "#ee8798"], ["#ffffff", "#f3c6c9"]].map(([sang, dam]) => {
+      const p = document.createElement("canvas"), v = p.getContext("2d"), f = v.createLinearGradient(20, 8, 44, 88);
+      p.width = 64; p.height = 96; f.addColorStop(0, sang); f.addColorStop(1, dam); v.fillStyle = f;
+      v.beginPath(); v.moveTo(32, 92); v.bezierCurveTo(-6, 66, -2, 14, 22, 6); v.quadraticCurveTo(32, 16, 42, 6); v.bezierCurveTo(66, 14, 70, 66, 32, 92); v.fill();
+      return p;
+    });
+    const canh = Array.from({ length: innerWidth > 700 ? 34 : 20 }, (_, i) => ({ m: mau[i % 3], x: R(), y: R() * 1.1, co: 11 + R() * 11, v: .05 + R() * .05, p: R() * 6, q: .5 + R() * .8 }));
+    const qua = Array.from({ length: innerWidth > 700 ? 8 : 4 }, (_, i) => ({ i: i % 3, trai: i % 2, f: R(), y: R() * 1.4, co: 34 + R() * 20, v: .045 + R() * .025, p: R() * 6 }));
+    let truoc = performance.now();
+    const ve = t => {
+      const dt = Math.min(.1, (t - truoc) / 1000), w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), s = t / 1000; truoc = t;
+      if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      const le = Math.max(.06 * w, (w - 480) / 2 - 40);
+      if (bong.naturalWidth) for (const q of qua) {
+        const cao = q.co * 2.6;
+        q.y -= q.v * dt; if (q.y * h < -cao) { q.y = 1.05 + R() * .4; q.f = R(); }
+        const x = q.f * le;
+        g.save(); g.translate((q.trai ? x : w - x) + Math.sin(s * .7 + q.p) * 8, q.y * h); g.rotate(Math.sin(s * .9 + q.p) * .07);
+        g.drawImage(bong, q.i * 200, 0, 200, 520, -q.co / 2, 0, q.co, cao); g.restore();
+      }
+      for (const q of canh) {
+        q.y += q.v * dt; if (q.y > 1.04) { q.y = -.05; q.x = R(); }
+        g.save(); g.translate(q.x * w + Math.sin(s * q.q + q.p) * 26, q.y * h); g.rotate(Math.sin(s * q.q + q.p) * 1.1 + q.p);
+        g.scale(1, .45 + .55 * Math.abs(Math.cos(s * q.q * 1.4 + q.p)));
+        g.drawImage(q.m, -q.co / 2, -q.co * .75, q.co, q.co * 1.5); g.restore();
+      }
+      requestAnimationFrame(ve);
+    };
+    requestAnimationFrame(ve);
+  };
+  if (!laTrai) roiHoa();
+
   // Chữ và ảnh hiện dần khi cuộn tới. Hiệu ứng luôn bật trên mọi máy theo ý cô dâu chú rể.
   const hienDan = () => {
     const mat = new IntersectionObserver(ds => ds.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ro"); mat.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
@@ -286,13 +334,14 @@
       requestAnimationFrame(di);
     };
     // Chờ mở bìa xong mới cuộn; khách chạm trước lúc đó thì thôi
-    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, 3500);
+    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, laTrai ? 3500 : 5200);
   };
 
   $("#mo").onclick = () => {
     $(".bia").classList.add("mo"); document.body.classList.remove("dong");
     $(".thiep").inert = false; am.hidden = false; batNhac(true);
-    setTimeout(() => $(".bia").remove(), 1800);
-    hienDan(); roi(); tuCuon();
+    $("#mo").disabled = true;
+    setTimeout(() => $(".bia").remove(), laTrai ? 1800 : 3500);
+    hienDan(); if (laTrai) roi(); tuCuon();
   };
 })();

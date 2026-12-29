@@ -59,5 +59,7 @@ const THONG_TIN = {
   // Địa chỉ nhận xác nhận tham dự và lời chúc (Google Sheet riêng). Để trống thì thiệp không hiện phần này.
   nhanTraLoi: "https://script.google.com/macros/s/AKfycbwel-tNq3FMX5B520UDJ4snpehMZvkchdb5E_V56Ub-7LqwtpHV5yX84leq4a_3iS1g/exec",
 
-  nhac: ["nhac.mp3", "nhac.m4a"]
+  nhac: ["nhac.mp3", "nhac.m4a"],
+  // Thiệp nhà gái: bài Ngày Đầu Tiên, đã cắt bắt đầu từ 1 phút 30
+  nhacGai: ["nhac-gai.mp3"]
 };
