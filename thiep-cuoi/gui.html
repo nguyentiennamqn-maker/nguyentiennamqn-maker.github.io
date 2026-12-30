@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Danh sách gửi thiệp</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 18px/1.5 system-ui, "Segoe UI", Arial, sans-serif; color: #2f1a18; background: #fbf4e4; -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 96px; }
+  h1 { font-size: 25px; line-height: 1.3; color: #7d1015; }
+  main > p { margin-top: 8px; }
+  #dem { font-weight: 600; }
+  #loi { color: #9a3b00; font-weight: 600; }
+  p:empty { display: none; }
+  ol { list-style: none; padding: 0; margin-top: 20px; }
+  li { padding: 16px; border: 1px solid #dcc9a0; background: #fff; }
+  li + li { border-top: 0; }
+  li.xong { background: #eef3e4; }
+  h2 { font-size: 20px; color: #7d1015; }
+  .loi { margin-top: 6px; white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+  .nut { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-top: 12px; }
+  button { min-height: 50px; padding: 6px; font: inherit; font-size: 17px; font-weight: 600; border: 1px solid #7d1015; border-radius: 8px; background: #7d1015; color: #fff; }
+  button + button { background: #fff; color: #7d1015; }
+  label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 4px; }
+  input { width: 24px; height: 24px; accent-color: #7d1015; }
+  #bao { position: fixed; left: 16px; right: 16px; bottom: 20px; padding: 12px; border-radius: 8px; background: #2f1a18; color: #fff; text-align: center; }
+  #bao:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Danh sách gửi thiệp</h1>
+  <p id="dan"></p>
+  <p id="loi"></p>
+  <p id="dem"></p>
+  <ol></ol>
+</main>
+<div id="bao" role="status"></div>
+<script>
+  // Danh sách khách nằm sau dấu # của link, không có trong tệp này và không gửi lên máy chủ.
+  // Dạng: #trai-29/<đuôi link 1>/<đuôi link 2>…/het, dấu + đứng đầu thay cho "Gia-dinh-"
+  const BEN = {
+    trai: { ten: "nhà trai", trang: "tien-nam-minh-huong/", doi: "Tiến Nam và Minh Hường" },
+    gai: { ten: "nhà gái", trang: "minh-huong-tien-nam/", doi: "Minh Hường và Tiến Nam" }
+  };
+  const $ = s => document.querySelector(s);
+  // Cách giải tên giống giaiTen trong thiep.js
+  const KIEU = { a: ["", "\u0306", "\u0302"], e: ["", "\u0302"], i: [""], o: ["", "\u0302", "\u031b"], u: ["", "\u031b"], y: [""] }, THANH = ["", "\u0300", "\u0301", "\u0309", "\u0303", "\u0323"];
+  const giaiTen = (chu, dau) => {
+    let i = 0;
+    return chu.replace(/-/g, " ").replace(/[aeiouyd]/gi, c => {
+      const n = parseInt(dau[i++] || "0", 36), k = c.toLowerCase();
+      if (k === "d") return n ? (c === "d" ? "đ" : "Đ") : c;
+      return c + (KIEU[k][Math.floor(n / 6)] || "") + THANH[n % 6];
+    }).normalize("NFC");
+  };
+  let hen;
+  const chep = async (chu, t) => {
+    let duoc = false;
+    try { await navigator.clipboard.writeText(chu); duoc = true; } catch (e) {
+      const o = document.createElement("textarea"); o.value = chu; o.readOnly = true; o.style.cssText = "position:fixed;top:0;font-size:16px"; document.body.append(o);
+      o.select(); o.setSelectionRange(0, chu.length); duoc = document.execCommand("copy"); o.remove();
+    }
+    $("#bao").textContent = duoc ? t : "Chưa chép được, hãy nhấn giữ vào lời mời để chép";
+    clearTimeout(hen); hen = setTimeout(() => $("#bao").textContent = "", 2500);
+  };
+  const tao = (the, chu, lop) => { const n = document.createElement(the); n.textContent = chu || ""; if (lop) n.className = lop; return n; };
+  const ve = () => {
+    const [dau, ...duoi] = location.hash.slice(1).replace(/%2B/gi, "+").split("/"), [ma, so] = dau.split("-"), b = BEN[ma], het = duoi.pop() === "het", ds = [];
+    $("ol").replaceChildren(); $("#loi").textContent = $("#dan").textContent = $("#dem").textContent = "";
+    duoi.forEach(d => {
+      const x = d.replace(/^\+/, "Gia-dinh-"), m = x.match(/^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-([0-9a-h]*)([0-9a-f]{8})$/);
+      if (m) ds.push([giaiTen(m[1], m[2]), x]);
+    });
+    if (!b || !het || ds.length !== +so || !ds.length) return $("#loi").textContent = "Link này bị thiếu một phần nên danh sách không đủ. Hãy chép lại cả link rồi mở lại.";
+    document.title = $("h1").textContent = "Thiệp khách mời " + b.ten;
+    $("#dan").textContent = "Bấm Chép lời mời rồi dán vào Zalo, Messenger của đúng người đó. Trang này chỉ cô dâu chú rể dùng, đừng gửi cho khách.";
+    const KHO = "thiep149-gui-" + ma; let da = [];
+    try { da = JSON.parse(localStorage.getItem(KHO)) || []; } catch (e) {}
+    const dem = () => $("#dem").textContent = `${ds.length} khách, đã gửi ${ds.filter(d => da.includes(d[1])).length}`;
+    ds.forEach(([ten, x], i) => {
+      const link = location.origin + "/" + b.trang + "#" + x, loi = `Trân trọng kính mời ${ten} tới dự tiệc cưới ${b.doi}, 11h00 Thứ Bảy, ngày 16/01/2027.\nMời xem thiệp: ${link}`;
+      const li = tao("li"), nut = tao("div", "", "nut"), a = tao("button", "Chép lời mời"), c = tao("button", "Chép link"), n = tao("label"), o = tao("input");
+      a.onclick = () => chep(loi, "Đã chép lời mời của " + ten); c.onclick = () => chep(link, "Đã chép link của " + ten);
+      o.type = "checkbox"; o.checked = da.includes(x); li.classList.toggle("xong", o.checked); n.append(o, "Đã gửi");
+      o.onchange = () => { da = da.filter(t => t !== x); if (o.checked) da.push(x); li.classList.toggle("xong", o.checked); try { localStorage.setItem(KHO, JSON.stringify(da)); } catch (e) {} dem(); };
+      nut.append(a, c); li.append(tao("h2", `${i + 1}. ${ten}`), tao("p", loi, "loi"), nut, n); $("ol").append(li);
+    });
+    dem();
+  };
+  ve(); addEventListener("hashchange", ve);
+</script>
+</body>
+</html>
