@@ -31,16 +31,39 @@ body { font-size: 15px; line-height: 1.7; }
 
 /* Hoa */
 .cum, .mo-xa { position: absolute; z-index: 3; pointer-events: none; background: center / contain no-repeat; }
-.hoa-a { aspect-ratio: 416 / 363; background-image: url(anh/hoa-a.webp); }
-.hoa-b { aspect-ratio: 287 / 479; background-image: url(anh/hoa-b.webp); }
-.hoa-c { aspect-ratio: 481 / 320; background-image: url(anh/hoa-c.webp); }
-.hoa-d { aspect-ratio: 335 / 447; background-image: url(anh/hoa-d.webp); }
-.hoa-e { aspect-ratio: 396 / 329; background-image: url(anh/hoa-e.webp); }
-.hoa-f { aspect-ratio: 393 / 371; background-image: url(anh/hoa-f.webp); }
-.hoa-g { aspect-ratio: 497 / 400; background-image: url(anh/hoa-g.webp); }
-.hoa-h { aspect-ratio: 372 / 493; background-image: url(anh/hoa-h.webp); }
-.hoa-k { aspect-ratio: 1100 / 393; background-image: url(anh/hoa-k.webp); }
+.hoa-a { aspect-ratio: 416 / 363; background-image: url(anh/hoa-a.webp?v=13); }
+.hoa-b { aspect-ratio: 287 / 479; background-image: url(anh/hoa-b.webp?v=13); }
+.hoa-c { aspect-ratio: 481 / 320; background-image: url(anh/hoa-c.webp?v=13); }
+.hoa-d { aspect-ratio: 335 / 447; background-image: url(anh/hoa-d.webp?v=13); }
+.hoa-e { aspect-ratio: 396 / 329; background-image: url(anh/hoa-e.webp?v=13); }
+.hoa-f { aspect-ratio: 393 / 371; background-image: url(anh/hoa-f.webp?v=13); }
+.hoa-g { aspect-ratio: 497 / 400; background-image: url(anh/hoa-g.webp?v=13); }
+.hoa-h { aspect-ratio: 372 / 493; background-image: url(anh/hoa-h.webp?v=13); }
+.hoa-k { aspect-ratio: 1100 / 393; background-image: url(anh/hoa-k.webp?v=13); }
 
+/* Sương lấp lánh: vài hạt trên cánh đỏ thay nhau sáng nhẹ */
+.cum::before, .cum::after { content: ""; position: absolute; inset: 0; opacity: 0; animation: suong 3.6s ease-in-out infinite; }
+.cum::after { animation-delay: 1.8s; }
+@keyframes suong { 0%, 55%, 100% { opacity: 0; } 28% { opacity: .85; } }
+.hoa-a::before { background: radial-gradient(circle 3px at 30.0% 72.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 38.5% 5.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 27.5% 15.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 30.0% 7.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-a::after { background: radial-gradient(circle 3px at 32.5% 85.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 15.9% 20.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 27.9% 80.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 34.3% 66.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-b::before { background: radial-gradient(circle 3px at 79.4% 16.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 84.0% 24.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 77.0% 4.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 64.3% 4.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-b::after { background: radial-gradient(circle 3px at 84.7% 8.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 69.6% 15.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 66.4% 10.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 89.3% 14.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-c::before { background: radial-gradient(circle 3px at 57.1% 32.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 8.4% 72.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 46.8% 15.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 50.4% 23.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-c::after { background: radial-gradient(circle 3px at 38.5% 21.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 52.9% 8.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 43.9% 31.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 43.5% 8.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-d::before { background: radial-gradient(circle 3px at 8.2% 58.7%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 39.7% 47.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 36.4% 36.4%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 32.3% 44.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-d::after { background: radial-gradient(circle 3px at 43.2% 56.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 22.8% 50.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 17.7% 62.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 25.2% 61.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-e::before { background: radial-gradient(circle 3px at 29.3% 81.1%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 19.4% 83.4%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-e::after { background: radial-gradient(circle 3px at 14.6% 76.4%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 25.7% 74.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-f::before { background: radial-gradient(circle 3px at 38.8% 83.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 56.4% 83.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 61.2% 90.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 72.0% 90.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-f::after { background: radial-gradient(circle 3px at 52.1% 89.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 47.8% 81.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 66.4% 85.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-g::before { background: radial-gradient(circle 3px at 80.1% 28.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 66.2% 36.4%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 92.7% 48.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 88.5% 61.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-g::after { background: radial-gradient(circle 3px at 77.6% 36.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 63.7% 20.7%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 58.5% 7.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 84.9% 50.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-h::before { background: radial-gradient(circle 3px at 17.0% 63.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 32.3% 38.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 15.9% 44.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 15.6% 36.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-h::after { background: radial-gradient(circle 3px at 32.3% 46.7%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 13.0% 57.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 24.9% 42.1%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 83.1% 26.2%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-k::before { background: radial-gradient(circle 3px at 26.2% 21.3%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 69.2% 85.4%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 72.8% 70.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 24.5% 28.6%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+.hoa-k::after { background: radial-gradient(circle 3px at 28.4% 15.8%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 74.5% 65.0%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 73.1% 78.5%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent), radial-gradient(circle 3px at 69.0% 93.9%, #fff 12%, rgba(255, 255, 255, .45) 30%, transparent); }
+/* hết sương */
 /* Bìa: tờ giấy xé mép đặt trên nền giấy, hoa ôm quanh */
 .to-thiep { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 46px; background: #ece6e2 var(--giay); background-blend-mode: multiply; }
 .giay-bia { position: relative; width: min(80vw, 350px, 52vh); padding: 4px 8px 20px; background: #fff var(--giay); box-shadow: 0 12px 30px rgba(80, 30, 30, .24); }
