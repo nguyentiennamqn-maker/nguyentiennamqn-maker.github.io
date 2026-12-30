@@ -69,11 +69,13 @@ img { display: block; }
 .dau h1 { font-size: 24px; font-weight: 500; color: var(--kem); margin-bottom: 4px; }
 .dau .ten { font-size: clamp(42px, 13vw, 58px); line-height: 1.15; }
 
+.tua-doi { padding: 36px 12px 28px; }
+.ten-doi { white-space: nowrap; }
+.tua-doi h2 { font-family: var(--ten); font-weight: 400; font-size: min(8.8vw, 42px); line-height: 1.3; color: var(--do); }
 .doi > img { width: 100%; height: auto; }
 .nguoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 40px 12px 0; }
 .nguoi > div { padding: 0 6px; }
 .nguoi > div + div { border-left: 1px solid #c9a35c; }
-.nguoi h2 { font-size: 19px; font-weight: 500; color: var(--do); }
 .nguoi .ten { font-size: clamp(18px, 7.7vw, 37px); color: var(--do); margin-bottom: 8px; white-space: nowrap; }
 .nguoi small { display: block; font-size: 16px; line-height: 1.3; color: #75514a; }
 /* Họ tên luôn nằm trên một dòng, màn hình hẹp thì chữ nhỏ lại */

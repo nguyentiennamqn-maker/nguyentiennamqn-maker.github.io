@@ -137,6 +137,7 @@ body { font-size: 15px; line-height: 1.7; }
 /* Nơi tổ chức trong khung hoa văn */
 .noi-cuoi { padding: 20px 10px 70px; }
 .khung-hoa { display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(100%, 420px); aspect-ratio: 900 / 1480; margin: 0 auto; padding: 0 17%; background: url(anh/khung-do.webp) center / 100% 100% no-repeat; }
+.thiep .ten-doi { font-size: min(8.6vw, 42px); }
 .khung-hoa h2 { font-size: min(10.4vw, 42px); white-space: nowrap; margin-bottom: 20px; }
 .gio { font-family: var(--so); font-size: 56px; line-height: 1.2; color: var(--do-dam); }
 .noi { margin: 18px 0 4px; font-family: var(--so); font-size: min(5vw, 20px); color: var(--do-dam); }

@@ -7,7 +7,7 @@
   const tenLe = laTrai ? T.tenLe.trai : T.tenLe.gai;
   const ten = `<span>${mot.ten}</span><span class="va">&amp;</span><span>${hai.ten}</span>`;
   const anh = (k, w) => T.anhTuDrive ? `https://drive.google.com/thumbnail?id=${T.anh[k]}&sz=w${w}` : `anh/${k}.jpg`;
-  const nguoi = h => `<div><h2>${h === re ? "Chú rể" : "Cô dâu"}</h2><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div>`;
+  const nguoi = h => `<div><p class="ten">${h.ten}</p><p><small>Ông</small>${h.cm.ong}</p><p><small>Bà</small>${h.cm.ba}</p></div>`;
   const diaDiem = encodeURIComponent([T.noi, ...T.diaChi].join(", "));
 
   const NHAC = laTrai ? T.nhac : T.nhacGai;
@@ -43,7 +43,7 @@
         <iframe class="ban-do" title="Bản đồ ${T.noi}" loading="lazy" src="https://www.google.com/maps?q=${diaDiem}&hl=vi&z=15&output=embed"></iframe></section>
       <section class="do-tham dem-nguoc"><i class="mep duoi lat"></i><div class="ren"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></div></section>
-      <section class="giay doi"><i class="mep tren"></i><p class="nhan">Đôi mình</p><h2>Cô dâu &amp; Chú rể</h2><div class="album dau-thiep"></div><i class="cum hoa-h"></i></section>
+      <section class="giay doi"><i class="mep tren"></i><p class="nhan">Đôi mình</p><h2 class="ten-doi">${T.chuRe} &amp; ${T.coDau}</h2><div class="album dau-thiep"></div><i class="cum hoa-h"></i></section>
       <section class="giay anh-cuoi"><p class="nhan">Album ảnh</p><h2>Khoảnh khắc</h2><p>Chạm vào ảnh để xem lớn</p><div class="album chinh"></div></section>
       ${traLoi}
       <footer class="ket do-tham"><i class="mep duoi lat"></i><i class="cum hoa-k"></i><p>Sự hiện diện của Quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn!</p></footer>`;
@@ -65,7 +65,7 @@
     <main class="thiep" inert>${laTrai ? `
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
         <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
-      <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="album dau-thiep"></div><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div><div class="album truoc-moi"></div></section>
+      <section class="doi"><div class="tua-doi"><p>Đôi mình</p><h2 class="ten-doi">${T.chuRe} &amp; ${T.coDau}</h2></div><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="album dau-thiep"></div><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div><div class="album truoc-moi"></div></section>
       <section class="moi"><p>Trân trọng kính mời</p><strong>Quý khách</strong></section>
       <section class="tiec"><div class="khung">${goc}</div>${hy}
         <p>tới dự bữa tiệc chung vui mừng</p><h2>${tenLe}</h2><p class="hai-ten">${mot.ten} và ${hai.ten}</p>
