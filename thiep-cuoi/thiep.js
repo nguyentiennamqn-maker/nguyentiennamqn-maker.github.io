@@ -21,7 +21,7 @@
   const traLoi = T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
         <p class="hoi"><strong></strong> ${laTrai ? "có tới chung vui cùng gia đình được không?" : "Kính mong Quý khách vui lòng xác nhận tham dự để gia đình chúng tôi được đón tiếp chu đáo."}</p>
         <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
-        <p class="bao" role="status"></p>${laTrai ? "" : `<div class="cung" hidden><label for="tl-cung">Quý khách vui lòng cho biết số người đi cùng ạ.</label><div class="o-cung"><input id="tl-cung" type="number" inputmode="numeric" min="0" max="20" step="1" aria-describedby="cung-chu"><button class="nut">Xác nhận</button></div><p id="cung-chu" class="rieng">Quý khách đi một mình thì ghi số 0.</p><p class="bao-cung" role="status"></p></div>`}<button class="doi-y" hidden>Đổi câu trả lời</button>
+        <p class="bao" role="status"></p><div class="cung" hidden><label for="tl-cung">Quý khách vui lòng cho biết số người đi cùng ạ.</label><div class="o-cung"><input id="tl-cung" type="number" inputmode="numeric" min="0" max="20" step="1" aria-describedby="cung-chu"><button class="nut">Xác nhận</button></div><p id="cung-chu" class="rieng">Quý khách đi một mình thì ghi số 0.</p><p class="bao-cung" role="status"></p></div><button class="doi-y" hidden>Đổi câu trả lời</button>
         <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
           <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
             <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
@@ -78,7 +78,7 @@
         <a class="nut" href="https://www.google.com/maps/search/?api=1&query=${diaDiem}" target="_blank" rel="noopener">Xem đường đi</a></section>
       <section class="phan dem-nguoc"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
-      <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album chinh"></div></section>
+      <section class="anh-cuoi phan"><h2>Khoảnh khắc</h2><div class="album chinh"></div></section>
       ${traLoi}
       <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>` : thanGai}
     </main>
@@ -161,11 +161,9 @@
       q(".chon").hidden = xong; q(".doi-y").hidden = !xong; q(".hoi").lastChild.textContent = xong ? "" : HOI;
       q(".lich").hidden = nho.den !== "Tham dự";
       // Chỉ hỏi số người đi cùng khi khách tới dự và nơi nhận đã có cột để lưu
-      if (cung) {
-        cung.hidden = !(xong && nho.den === "Tham dự" && nho.luuCung);
-        oCung.value = nho.cung || "";
-        baoCung.textContent = !nho.cung ? "" : nho.cung === "0" ? "Đã ghi nhận Quý khách đi một mình." : `Đã ghi nhận ${nho.cung} người đi cùng Quý khách.`;
-      }
+      cung.hidden = !(xong && nho.den === "Tham dự" && nho.luuCung);
+      oCung.value = nho.cung || "";
+      baoCung.textContent = !nho.cung ? "" : nho.cung === "0" ? `Đã ghi nhận ${QK} đi một mình.` : `Đã ghi nhận ${nho.cung} người đi cùng ${QK}.`;
       q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
       bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? `Đã xác nhận tham dự.\nHẹn gặp ${QK} trong ngày vui!` : `Đã báo không tham dự.\nCảm ơn ${QK} đã báo tin.`;
     };
@@ -179,13 +177,13 @@
     };
     const gui = async (them, cho) => {
       if (dang) return;
-      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben, may, ...(cung && (them.den || nho.den) !== "Tham dự" ? { cung: "" } : {}) }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
+      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben, may, ...((them.den || nho.den) !== "Tham dự" ? { cung: "" } : {}) }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
       dang = true; tl.setAttribute("aria-busy", true); cho.textContent = "Đang gửi…";
       try {
         const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
         const kq = await r.json();
         if (!kq.ok) throw kq.loi;
-        if (cung) d.luuCung = "cung" in kq;
+        d.luuCung = "cung" in kq;
         nho = d; dangDoi = false; if (d.chuc) { choChuc = false; baoChuc.textContent = ""; } cho.textContent = "";
         try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
         ve();
@@ -193,14 +191,12 @@
       clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
     };
     nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den, ...(choChuc && chuc.value.trim() ? { chuc: chuc.value.trim() } : {}) }, bao));
-    if (cung) {
-      q(".cung .nut").onclick = () => {
-        const n = oCung.value.trim();
-        if (!/^\d+$/.test(n) || +n > 20) { baoCung.textContent = "Kính mong Quý khách ghi số người từ 0 đến 20 ạ."; return oCung.focus(); }
-        gui({ cung: String(+n) }, baoCung);
-      };
-      oCung.onkeydown = e => { if (e.key === "Enter") q(".cung .nut").click(); };
-    }
+    q(".cung .nut").onclick = () => {
+      const n = oCung.value.trim();
+      if (!/^\d+$/.test(n) || +n > 20) { baoCung.textContent = `Kính mong ${QK} ghi số người từ 0 đến 20 ạ.`; return oCung.focus(); }
+      gui({ cung: String(+n) }, baoCung);
+    };
+    oCung.onkeydown = e => { if (e.key === "Enter") q(".cung .nut").click(); };
     q(".thu .nut").onclick = async () => {
       if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách viết giúp một lời chúc ạ."; return chuc.focus(); }
       // Chưa chọn tham dự hay không thì giữ lời chúc lại, chọn xong gửi cùng một lần

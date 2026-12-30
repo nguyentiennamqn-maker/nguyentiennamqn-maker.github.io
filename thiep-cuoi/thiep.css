@@ -129,6 +129,14 @@ img { display: block; }
 .rieng { margin: 6px 0 16px; font-size: 17px; color: #75514a; text-align: left; }
 .tra-loi .nut { display: block; width: 100%; background: var(--do); color: var(--kem); }
 .tra-loi .nut:hover { background: var(--do-dam); }
+/* Số người đi cùng (thiệp nhà gái chỉnh màu và bo góc ở nha-gai.css) */
+.cung { margin-top: 20px; }
+.tra-loi .cung label { margin-bottom: 14px; text-align: center; text-wrap: balance; }
+.o-cung { display: flex; justify-content: center; gap: 10px; }
+.o-cung input { width: 96px; min-height: 48px; padding: 0 10px; border: 1px solid #a5794a; border-radius: 4px; background: #fff; color: inherit; font: inherit; font-size: 21px; text-align: center; }
+.tra-loi .o-cung .nut { width: auto; }
+.cung .rieng { margin: 8px 0 0; text-align: center; }
+.bao-cung:not(:empty) { margin-top: 10px; color: var(--do); }
 .phong-bi { margin-top: 28px; }
 .bi { position: relative; width: 210px; height: 136px; margin: 0 auto 16px; border-radius: 4px; background: var(--do); overflow: hidden; animation: bo-thu .7s ease-out; }
 .bi i { position: absolute; left: 0; right: 0; top: 0; height: 78px; background: var(--vang); clip-path: polygon(0 0, 100% 0, 50% 100%); }

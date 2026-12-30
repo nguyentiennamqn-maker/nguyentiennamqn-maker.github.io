@@ -31,7 +31,7 @@ const THONG_TIN = {
     "0M7A9878": "1kuXoBeBDeMxcetwKL7kP7eR-kl9xgvsY",
     "0M7A9901": "1ezCq6DHRnfo-IZTtZBKgr1SqkfBjKCX9",
     "0M7A9918": "1qkF7yaKFpzEQM_Np20BgufuSSzmV0hRL",
-    // 5 ảnh dưới lấy từ thư mục file gốc; bản đã chỉnh sáng, mịn chỉ có trong thư mục "anh"
+    // 5 ảnh dưới hiện không dùng trên thiệp nào; lấy từ thư mục file gốc; bản đã chỉnh sáng, mịn chỉ có trong thư mục "anh"
     "0M7A9607": "1xCfod2hdFaSjotMvSYBEdtzRbgPZdiDj",
     "0M7A9694": "1dOLr-rv1R6s6KWhxJPuTA_vz6_hoUoc_",
     "0M7A9781": "1cJhjv_2_G7dfQcu0mX3nNLDm4AotzEem",
@@ -41,13 +41,12 @@ const THONG_TIN = {
   anhDau: "0M7A9581",      // ảnh lớn đầu thiệp
   anhDoi: "0M7A9721",      // ảnh ngang nguyên vẹn, phía trên tên cô dâu chú rể
   // Ảnh hoa trắng xanh nằm ở đầu thiệp: ngay dưới ảnh ngang, và ngay trước lời kính mời
-  anhDauThiep: [["0M7A9679"], ["0M7A9689"], ["0M7A9607"], ["0M7A9694"]],
-  anhTruocMoi: [["0M7A9754"], ["0M7A9781"]],
+  anhDauThiep: [["0M7A9679"], ["0M7A9689"]],
+  anhTruocMoi: [["0M7A9754", "don"]],
   // Album: "ngang" hoặc "don" chiếm cả hàng, "ba" xếp 3 ảnh một hàng, còn lại 2 ảnh một hàng
   album: [
     // Phông đỏ
     ["0M7A9878", "ngang"], ["0M7A9818", "ba"], ["0M7A9901", "ba"], ["0M7A9918", "ba"],
-    ["0M7A9833"], ["0M7A9924"],
     // Áo dài
     ["0M7A0003", "ngang"], ["0M7A0056"], ["0M7A0022"]
   ],
