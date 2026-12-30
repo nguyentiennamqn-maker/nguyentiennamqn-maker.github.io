@@ -52,6 +52,10 @@ const THONG_TIN = {
     ["0M7A0003", "ngang"], ["0M7A0056"], ["0M7A0022"]
   ],
 
+  // Thiệp nhà gái: chỉ 12 ảnh ban đầu (kể cả ảnh đầu thiệp). "giua": một ảnh đứng giữa hàng
+  anhDauThiepGai: [["0M7A9721", "ngang"], ["0M7A9679"], ["0M7A9689"], ["0M7A9754", "giua"]],
+  albumGai: [["0M7A9878", "ngang"], ["0M7A9818", "ba"], ["0M7A9901", "ba"], ["0M7A9918", "ba"], ["0M7A0003", "ngang"], ["0M7A0056"], ["0M7A0022"]],
+
   // Ảnh có tiền đô la rơi phủ lên trên (tệp ảnh giữ nguyên). Các làn rơi trong thiep.js đo riêng cho ảnh này để tránh khuôn mặt.
   anhTienRoi: "0M7A0022",
 

@@ -12,24 +12,57 @@
 
   const NHAC = laTrai ? T.nhac : T.nhacGai;
 
+  // Lịch quanh ngày cưới: hai ngày trước, hai ngày sau
+  const NG = new Date(T.thoiDiem), quanh = d => new Date(+NG + d * 864e5).toLocaleDateString("en-GB", { day: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+  const thang = parseInt(T.thangNam), nam = T.thangNam.slice(-4), [chuLe, tenChinh] = [tenLe.split(" ")[0], tenLe.split(" ").slice(1).join(" ")];
+  const noiChu = `<p class="noi-chu"><span>${chuLe}</span>${tenChinh}</p>`;
+  const nhaAi = h => `<div><p class="nhan">${h.ho}</p><p>Ông ${h.cm.ong}</p><p>Bà ${h.cm.ba}</p><hr><p class="nhan">${h === re ? "Chú rể" : "Cô dâu"}</p><p class="ten">${h.ten}</p></div>`;
+  const traLoi = T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
+        <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
+        <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
+        <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
+        <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
+          <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
+            <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
+            <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
+            <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
+          <div class="phong-bi" hidden><div class="bi"><i></i>${hy}</div><p>Lời chúc đã tới tay cô dâu chú rể</p><button class="sua">Sửa lời chúc</button></div></div></section>` : "";
+  const thanGai = `
+      <header class="dau"><i class="cum hoa-e"></i><i class="cum hoa-f"></i>${noiChu}<p class="ten"><span>${mot.ten}</span><b>&amp;</b><span>${hai.ten}</span></p>
+        <img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}"><i class="cum hoa-g"></i></header>
+      <section class="giay moi"><i class="mep tren"></i><p class="nhan">Trân trọng kính mời</p><strong>Quý khách</strong>
+        <p>tới dự bữa tiệc chung vui mừng</p><p class="le">${tenLe}</p><p>${mot.ten} và ${hai.ten}</p>
+        <div class="nguoi">${nhaAi(mot)}${nhaAi(hai)}</div></section>
+      <section class="giay ngay-cuoi"><p class="nhan">Ngày cưới</p><h2>Ngày chung đôi</h2>
+        <div class="tim-lich"><span>${quanh(-2)}</span><span>${quanh(-1)}</span><strong><svg viewBox="0 0 148 136" aria-hidden="true"><defs><radialGradient id="tim" cx=".34" cy=".24" r=".9"><stop offset="0" stop-color="#d92a36"/><stop offset=".5" stop-color="#ae1321"/><stop offset="1" stop-color="#720a15"/></radialGradient></defs><path fill="url(#tim)" d="M74 134C52 112 3 84 3 42C3 17 21 2 41 2C56 2 68 11 74 24C80 11 92 2 107 2C127 2 145 17 145 42C145 84 96 112 74 134Z"/></svg><b>${T.ngay}</b></strong><span>${quanh(1)}</span><span>${quanh(2)}</span></div>
+        <p class="thang">Tháng ${thang}</p><p class="nam">${nam}</p><p class="am-lich">${T.thu}, ${T.amLich[0].toLowerCase() + T.amLich.slice(1)}</p></section>
+      <section class="giay noi-cuoi"><div class="khung-hoa"><p class="nhan">Địa điểm tổ chức</p><h2>Nơi chung vui</h2>
+        <p class="nhan">${tenLe}</p><p class="gio">${T.gio}</p><p class="nhan">${T.thu} · ${T.ngay}.${T.thangNam.replace(" / ", ".")}</p>
+        <p class="noi">${T.noi}</p><p>${T.diaChi.join("<br>")}</p>
+        <a class="nut" href="https://www.google.com/maps/search/?api=1&query=${diaDiem}" target="_blank" rel="noopener">Xem đường đi</a></div>
+        <iframe class="ban-do" title="Bản đồ ${T.noi}" loading="lazy" src="https://www.google.com/maps?q=${diaDiem}&hl=vi&z=15&output=embed"></iframe></section>
+      <section class="do-tham dem-nguoc"><i class="mep duoi lat"></i><div class="ren"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
+        ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></div></section>
+      <section class="giay doi"><i class="mep tren"></i><p class="nhan">Đôi mình</p><h2>Cô dâu &amp; Chú rể</h2><div class="album dau-thiep"></div><i class="cum hoa-h"></i></section>
+      <section class="giay anh-cuoi"><p class="nhan">Album ảnh</p><h2>Khoảnh khắc</h2><p>Chạm vào ảnh để xem lớn</p><div class="album chinh"></div></section>
+      ${traLoi}
+      <footer class="ket do-tham"><i class="mep duoi lat"></i><i class="cum hoa-k"></i><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn!</p></footer>`;
+
   document.body.classList.add("dong");
-  // Nhà gái: phong thư có dấu sáp (kiểu dáng ở nha-gai.css). Nhà trai: tấm biển trên hai cánh cửa.
+  // Nhà gái: tờ giấy xé mép giữa hoa (kiểu dáng ở nha-gai.css). Nhà trai: tấm biển trên hai cánh cửa.
   document.body.insertAdjacentHTML("afterbegin", (laTrai ? "" : `
-    <div class="bia thu-moi"><i class="hoa a"></i><i class="hoa b"></i>
-      <p class="ten ten-bia">${mot.ten} &amp; ${hai.ten}</p>
-      <div class="bi-thu"><i class="lung"></i>
-        <div class="the"><p>${tenLe}</p><p class="ten">${ten}</p><p>${T.ngay} . ${T.thangNam.replace(" / ", " . ")}</p></div>
-        <i class="than hai-ben"></i><i class="than day"></i>
-        <div class="nap"><i class="trong"></i><div class="ngoai"><button class="sap" id="mo" aria-label="Mở thiệp"></button></div></div></div>
-      <p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự ${tenLe}</p>
-      <p class="cham">Chạm vào dấu sáp để mở thiệp</p></div>`) + (!laTrai ? "" : `
+    <div class="bia to-thiep"><i class="mo-xa a"></i><i class="mo-xa b"></i>
+      <div class="giay-bia"><i class="mep tren"></i><i class="mep duoi"></i><p class="nhan">Thư mời</p>${noiChu}<p class="ten">${ten}</p>
+        <p class="ngay-bia">${T.ngay} · ${T.thangNam.replace(" / ", " · ")}</p><p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong></p>
+        <i class="cum hoa-a"></i><i class="cum hoa-b"></i><i class="cum hoa-c"></i><i class="cum hoa-d"></i></div>
+      <button class="nut" id="mo">Chạm để mở thiệp</button></div>`) + (!laTrai ? "" : `
     <div class="bia"><div class="canh trai"></div><div class="canh phai"></div>
       <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
         <path fill="#7d1015" d="M36 0H284A36 36 0 0 0 320 36V504A36 36 0 0 0 284 540H36A36 36 0 0 0 0 504V36A36 36 0 0 0 36 0Z"/>
         <path fill="none" stroke="#ecc987" d="M46 12H274A40 40 0 0 0 308 46V494A40 40 0 0 0 274 528H46A40 40 0 0 0 12 494V46A40 40 0 0 0 46 12Z"/></svg>
       ${hy}<p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự tiệc cưới</p><p class="ten">${ten}</p>
       <button class="nut" id="mo">Mở thiệp</button></div></div>`) + `
-    <main class="thiep" inert>
+    <main class="thiep" inert>${laTrai ? `
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
         <div><h1>${tenLe}</h1><p class="ten">${mot.ten}<br>&amp; ${hai.ten}</p></div></header>
       <section class="doi"><img src="${anh(T.anhDoi, 1600)}" alt="${T.chuRe} và ${T.coDau}"><div class="album dau-thiep"></div><div class="nguoi">${nguoi(mot)}${nguoi(hai)}</div><div class="album truoc-moi"></div></section>
@@ -45,17 +78,8 @@
       <section class="phan dem-nguoc"><h2 id="dem-tua">Cùng đếm ngược tới ngày vui</h2><div class="dem">
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
       <section class="anh-cuoi phan"><h2>Ảnh cưới</h2><div class="album chinh"></div></section>
-      ${T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
-        <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
-        <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
-        <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
-        <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
-          <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
-            <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
-            <p id="tl-rieng" class="rieng">Lời chúc chỉ cô dâu và chú rể đọc được.</p>
-            <button class="nut">Gửi lời chúc</button><p class="bao-chuc" role="status"></p></div>
-          <div class="phong-bi" hidden><div class="bi"><i></i>${hy}</div><p>Lời chúc đã tới tay cô dâu chú rể</p><button class="sua">Sửa lời chúc</button></div></div></section>` : ""}
-      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>
+      ${traLoi}
+      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>` : thanGai}
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -198,10 +222,11 @@
     };
     // Ảnh khác khổ 2:3 rõ rệt thì ô co theo đúng khổ ảnh để không bị xén
     a.onload = () => { const r = a.naturalWidth / a.naturalHeight; if (!kieu && Math.abs(r - 2 / 3) > .03) { b.style.flexGrow = r; b.style.aspectRatio = r; } };
-    if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(cho).append(hang); conCho = kieu === "ngang" || kieu === "don" ? 1 : kieu === "ba" ? 3 : 2; }
+    if (!conCho) { hang = document.createElement("div"); hang.className = "hang"; $(cho).append(hang); conCho = ["ngang", "don", "giua"].includes(kieu) ? 1 : kieu === "ba" ? 3 : 2; }
     b.append(a); if (k === T.anhTienRoi) b.append(tienRoi()); hang.append(b); conCho--;
   }); };
-  xepAnh(".dau-thiep", T.anhDauThiep); xepAnh(".truoc-moi", T.anhTruocMoi); xepAnh(".chinh", T.album);
+  if (laTrai) { xepAnh(".dau-thiep", T.anhDauThiep); xepAnh(".truoc-moi", T.anhTruocMoi); xepAnh(".chinh", T.album); }
+  else { xepAnh(".dau-thiep", T.anhDauThiepGai); xepAnh(".chinh", T.albumGai); }
   xem.onclick = e => { if (e.target.tagName !== "IMG") xem.close(); };
 
   // Nhạc: Canon cung Rê trưởng (Pachelbel) do trình duyệt tự đàn, hoặc file mp3
@@ -277,11 +302,11 @@
     requestAnimationFrame(ve);
   };
 
-  // Nhà gái: cánh lan trắng và cánh calla hồng (cắt từ ảnh chụp) rơi chậm
+  // Nhà gái: cánh lan trắng và cánh calla đỏ (cắt từ ảnh chụp) rơi thưa và chậm
   const roiHoa = () => {
     const c = $(".bui"), g = c.getContext("2d"), R = Math.random, hinh = new Image();
-    hinh.src = "anh/canh-hoa.webp";
-    const canh = Array.from({ length: innerWidth > 700 ? 30 : 15 }, (_, i) => ({ o: i % 3, x: R(), y: R() * 1.1, co: 20 + R() * 16, v: .035 + R() * .035, p: R() * 6, q: .35 + R() * .5 }));
+    hinh.src = "anh/canh-do.webp";
+    const canh = Array.from({ length: innerWidth > 700 ? 14 : 7 }, (_, i) => ({ o: i % 3, x: R(), y: R() * 1.1, co: 20 + R() * 16, v: .035 + R() * .035, p: R() * 6, q: .35 + R() * .5 }));
     let truoc = performance.now();
     const ve = t => {
       const dt = Math.min(.1, (t - truoc) / 1000), w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), s = t / 1000; truoc = t;
@@ -302,7 +327,7 @@
   // Chữ và ảnh hiện dần khi cuộn tới. Hiệu ứng luôn bật trên mọi máy theo ý cô dâu chú rể.
   const hienDan = () => {
     const mat = new IntersectionObserver(ds => ds.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ro"); mat.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".thiep section > :not(.album):not(.khung), .album button, .ket > *").forEach(n => { n.classList.add("hien"); mat.observe(n); });
+    document.querySelectorAll(".thiep section > :not(.album):not(.khung):not(i), .album button, .ket > :not(i)").forEach(n => { n.classList.add("hien"); mat.observe(n); });
   };
 
   // Thiệp tự cuộn chậm; khách chạm, lăn chuột hoặc bấm phím thì dừng hẳn
@@ -319,14 +344,14 @@
       requestAnimationFrame(di);
     };
     // Chờ mở bìa xong mới cuộn; khách chạm trước lúc đó thì thôi
-    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, laTrai ? 3500 : 6400);
+    setTimeout(() => { y = scrollY; truoc = performance.now(); requestAnimationFrame(di); }, laTrai ? 3500 : 4000);
   };
 
   $("#mo").onclick = () => {
     $(".bia").classList.add("mo"); document.body.classList.remove("dong");
     $(".thiep").inert = false; am.hidden = false; batNhac(true);
     $("#mo").disabled = true;
-    setTimeout(() => $(".bia").remove(), laTrai ? 1800 : 4700);
+    setTimeout(() => $(".bia").remove(), laTrai ? 1800 : 2000);
     hienDan(); if (laTrai) roi(); tuCuon();
   };
 })();
