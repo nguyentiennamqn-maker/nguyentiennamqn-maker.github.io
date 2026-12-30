@@ -18,7 +18,7 @@
   const noiChu = `<p class="noi-chu"><span>${chuLe}</span>${tenChinh}</p>`;
   const nhaAi = h => `<div><p class="nhan">${h.ho}</p><p>Ông ${h.cm.ong}</p><p>Bà ${h.cm.ba}</p><hr><p class="nhan">${h === re ? "Chú rể" : "Cô dâu"}</p><p class="ten">${h.ten}</p></div>`;
   const traLoi = T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
-        <p class="hoi"><strong></strong> ${laTrai ? "có tới chung vui cùng gia đình được không?" : "Kính mong Quý khách vui lòng xác nhận tham dự để gia đình chúng tôi được đón tiếp chu đáo."}</p>
+        <p class="hoi"><strong></strong> Kính mong Quý khách vui lòng xác nhận tham dự để gia đình chúng tôi được đón tiếp chu đáo.</p>
         <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
         <p class="bao" role="status"></p><div class="cung" hidden><label for="tl-cung">Quý khách vui lòng cho biết số người đi cùng ạ.</label><div class="o-cung"><input id="tl-cung" type="number" inputmode="numeric" min="0" max="20" step="1" aria-describedby="cung-chu"><button class="nut">Xác nhận</button></div><p id="cung-chu" class="rieng">Quý khách đi một mình thì ghi số 0.</p><p class="bao-cung" role="status"></p></div><button class="doi-y" hidden>Đổi câu trả lời</button>
         <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
