@@ -4,6 +4,7 @@
   const goc = ["a", "b", "c", "d"].map(k => `<svg class="goc ${k}" viewBox="0 0 46 46" aria-hidden="true"><path stroke="none" d="M0 0H46V46H0Z"/><path fill="none" d="M46 1H1V46M46 9H9V46M9 37H37V9M17 29H29V17H17V23"/></svg>`).join("");
   const re = { ten: T.chuRe, ho: "Nhà trai", cm: T.nhaTrai }, dau = { ten: T.coDau, ho: "Nhà gái", cm: T.nhaGai };
   const [mot, hai] = laTrai ? [re, dau] : [dau, re];
+  const QK = laTrai ? "quý khách" : "Quý khách"; // nhà gái luôn viết hoa
   const tenLe = laTrai ? T.tenLe.trai : T.tenLe.gai;
   const ten = `<span>${mot.ten}</span><span class="va">&amp;</span><span>${hai.ten}</span>`;
   const anh = (k, w) => T.anhTuDrive ? `https://drive.google.com/thumbnail?id=${T.anh[k]}&sz=w${w}` : `anh/${k}.jpg`;
@@ -18,9 +19,9 @@
   const noiChu = `<p class="noi-chu"><span>${chuLe}</span>${tenChinh}</p>`;
   const nhaAi = h => `<div><p class="nhan">${h.ho}</p><p>Ông ${h.cm.ong}</p><p>Bà ${h.cm.ba}</p><hr><p class="nhan">${h === re ? "Chú rể" : "Cô dâu"}</p><p class="ten">${h.ten}</p></div>`;
   const traLoi = T.nhanTraLoi ? `<section class="phan tra-loi"><h2>Xác nhận tham dự</h2>
-        <p class="hoi"><strong></strong> có tới chung vui cùng gia đình được không?</p>
+        <p class="hoi"><strong></strong> ${laTrai ? "có tới chung vui cùng gia đình được không?" : "Kính mong Quý khách vui lòng xác nhận tham dự để gia đình chúng tôi được đón tiếp chu đáo."}</p>
         <div class="chon"><button data-den="Tham dự">Tham dự</button><button data-den="Không tham dự">Không tham dự</button></div>
-        <p class="bao" role="status"></p><button class="doi-y" hidden>Đổi câu trả lời</button>
+        <p class="bao" role="status"></p>${laTrai ? "" : `<div class="cung" hidden><label for="tl-cung">Quý khách vui lòng cho biết số người đi cùng ạ.</label><div class="o-cung"><input id="tl-cung" type="number" inputmode="numeric" min="0" max="20" step="1" aria-describedby="cung-chu"><button class="nut">Xác nhận</button></div><p id="cung-chu" class="rieng">Quý khách đi một mình thì ghi số 0.</p><p class="bao-cung" role="status"></p></div>`}<button class="doi-y" hidden>Đổi câu trả lời</button>
         <div class="tiep"><a class="lich" target="_blank" rel="noopener">Thêm vào lịch</a>
           <div class="thu"><label for="tl-chuc">Gửi lời chúc tới cô dâu chú rể</label>
             <textarea id="tl-chuc" rows="4" maxlength="1000" aria-describedby="tl-rieng"></textarea>
@@ -46,14 +47,14 @@
       <section class="giay doi"><i class="mep tren"></i><p class="nhan">Đôi mình</p><h2>Cô dâu &amp; Chú rể</h2><div class="album dau-thiep"></div><i class="cum hoa-h"></i></section>
       <section class="giay anh-cuoi"><p class="nhan">Album ảnh</p><h2>Khoảnh khắc</h2><p>Chạm vào ảnh để xem lớn</p><div class="album chinh"></div></section>
       ${traLoi}
-      <footer class="ket do-tham"><i class="mep duoi lat"></i><i class="cum hoa-k"></i><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn!</p></footer>`;
+      <footer class="ket do-tham"><i class="mep duoi lat"></i><i class="cum hoa-k"></i><p>Sự hiện diện của Quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn!</p></footer>`;
 
   document.body.classList.add("dong");
   // Nhà gái: tờ giấy xé mép giữa hoa (kiểu dáng ở nha-gai.css). Nhà trai: tấm biển trên hai cánh cửa.
   document.body.insertAdjacentHTML("afterbegin", (laTrai ? "" : `
     <div class="bia to-thiep"><i class="mo-xa a"></i><i class="mo-xa b"></i>
       <div class="giay-bia"><i class="mep tren"></i><i class="mep duoi"></i><p class="nhan">Thư mời</p>${noiChu}<p class="ten">${ten}</p>
-        <p class="ngay-bia">${T.ngay} · ${T.thangNam.replace(" / ", " · ")}</p><p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong></p>
+        <p class="ngay-bia">${T.ngay} · ${T.thangNam.replace(" / ", " · ")}</p><p class="loi-moi">Trân trọng kính mời <strong>Quý khách</strong></p>
         <i class="cum hoa-a"></i><i class="cum hoa-b"></i><i class="cum hoa-c"></i><i class="cum hoa-d"></i></div>
       <button class="nut" id="mo">Chạm để mở thiệp</button></div>`) + (!laTrai ? "" : `
     <div class="bia"><div class="canh trai"></div><div class="canh phai"></div>
@@ -114,7 +115,7 @@
     try { k = ngan ? giaiTen(ngan[1], ngan[2]) : decodeURIComponent(phan[1] || ""); } catch (e) {}
     k = k.replace(/\s+/g, " ").trim().slice(0, 60);
     const bia = $(".loi-moi"), than = $(".moi strong");
-    if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || "quý khách"; }
+    if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || QK; }
     than.textContent = k || "Quý khách";
     if (k !== khach || m !== maKhach) { khach = k; maKhach = m; khiDoiTen(); }
     const hoi = $(".hoi strong"); if (hoi) vuaDong(hoi, 22);
@@ -129,7 +130,7 @@
     const s = Math.floor((dich - Date.now()) / 1000);
     if (s <= 0) {
       $(".dem").hidden = true; $(".dem").style.display = "none";
-      $("#dem-tua").textContent = "Cảm ơn quý khách đã chung vui cùng gia đình";
+      $("#dem-tua").textContent = `Cảm ơn ${QK} đã chung vui cùng gia đình`;
       return clearInterval(hen);
     }
     [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
@@ -151,16 +152,22 @@
       may = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
       try { localStorage.setItem("thiep149-may", may); } catch (e) {}
     }
-    const HOI = q(".hoi").lastChild.textContent;
-    const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: "Link này đã được trả lời trên máy khác. Muốn đổi, quý khách mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ." };
+    const HOI = q(".hoi").lastChild.textContent, cung = q(".cung"), oCung = $("#tl-cung"), baoCung = q(".bao-cung");
+    const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: `Link này đã được trả lời trên máy khác. Muốn đổi, ${QK} mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ.` };
     const ve = () => {
       nutChon.forEach(n => n.setAttribute("aria-pressed", n.dataset.den === nho.den));
       // Trả lời rồi thì thu hai nút lại, muốn đổi mới mở ra
       const xong = !!nho.den && !dangDoi;
       q(".chon").hidden = xong; q(".doi-y").hidden = !xong; q(".hoi").lastChild.textContent = xong ? "" : HOI;
       q(".lich").hidden = nho.den !== "Tham dự";
+      // Chỉ hỏi số người đi cùng khi khách tới dự và nơi nhận đã có cột để lưu
+      if (cung) {
+        cung.hidden = !(xong && nho.den === "Tham dự" && nho.luuCung);
+        oCung.value = nho.cung || "";
+        baoCung.textContent = !nho.cung ? "" : nho.cung === "0" ? "Đã ghi nhận Quý khách đi một mình." : `Đã ghi nhận ${nho.cung} người đi cùng Quý khách.`;
+      }
       q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
-      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? "Đã xác nhận tham dự.\nHẹn gặp quý khách trong ngày vui!" : "Đã báo không tham dự.\nCảm ơn quý khách đã báo tin.";
+      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? `Đã xác nhận tham dự.\nHẹn gặp ${QK} trong ngày vui!` : `Đã báo không tham dự.\nCảm ơn ${QK} đã báo tin.`;
     };
     q(".doi-y").onclick = () => { dangDoi = true; ve(); bao.textContent = ""; nutChon[0].focus(); };
     const khoaNho = () => "thiep149-tl-" + ben + "-" + khach;
@@ -172,12 +179,13 @@
     };
     const gui = async (them, cho) => {
       if (dang) return;
-      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben, may }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
+      const d = { ...nho, ...them, ten: khach, ma: maKhach, ben, may, ...(cung && (them.den || nho.den) !== "Tham dự" ? { cung: "" } : {}) }, huy = new AbortController(), hetGio = setTimeout(() => huy.abort(), 25000);
       dang = true; tl.setAttribute("aria-busy", true); cho.textContent = "Đang gửi…";
       try {
         const r = await fetch(T.nhanTraLoi, { method: "POST", body: JSON.stringify(d), signal: huy.signal });
         const kq = await r.json();
         if (!kq.ok) throw kq.loi;
+        if (cung) d.luuCung = "cung" in kq;
         nho = d; dangDoi = false; if (d.chuc) { choChuc = false; baoChuc.textContent = ""; } cho.textContent = "";
         try { localStorage.setItem(khoaNho(), JSON.stringify(d)); } catch (e) {}
         ve();
@@ -185,6 +193,14 @@
       clearTimeout(hetGio); dang = false; tl.removeAttribute("aria-busy");
     };
     nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den, ...(choChuc && chuc.value.trim() ? { chuc: chuc.value.trim() } : {}) }, bao));
+    if (cung) {
+      q(".cung .nut").onclick = () => {
+        const n = oCung.value.trim();
+        if (!/^\d+$/.test(n) || +n > 20) { baoCung.textContent = "Kính mong Quý khách ghi số người từ 0 đến 20 ạ."; return oCung.focus(); }
+        gui({ cung: String(+n) }, baoCung);
+      };
+      oCung.onkeydown = e => { if (e.key === "Enter") q(".cung .nut").click(); };
+    }
     q(".thu .nut").onclick = async () => {
       if (!chuc.value.trim()) { baoChuc.textContent = "Quý khách viết giúp một lời chúc ạ."; return chuc.focus(); }
       // Chưa chọn tham dự hay không thì giữ lời chúc lại, chọn xong gửi cùng một lần

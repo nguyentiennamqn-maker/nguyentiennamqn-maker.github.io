@@ -173,6 +173,12 @@ body { font-size: 15px; line-height: 1.7; }
 .tra-loi textarea { border-color: #b98a8c; }
 .chon button { border-radius: 30px; min-height: 52px; font-weight: 500; }
 .chon button:hover { background: #fbeeee; }
+.cung { margin-top: 20px; }
+.tra-loi .cung label { display: block; margin-bottom: 14px; text-align: center; font-weight: 500; text-wrap: balance; }
+.o-cung { display: flex; justify-content: center; gap: 10px; }
+.o-cung input { width: 96px; min-height: 46px; padding: 0 10px; border: 1px solid #b98a8c; border-radius: 30px; background: #fff; color: inherit; font: inherit; font-size: 18px; text-align: center; }
+.o-cung .nut { margin: 0; width: auto; }
+.cung .rieng { margin: 8px 0 0; text-align: center; }.bao-cung:not(:empty) { margin-top: 10px; color: var(--do); }
 .rieng { font-size: 13px; color: #7c4a50; }
 .bao:not(:empty), .bao-chuc:not(:empty) { font-size: 17px; }
 .bi { background: #8c1220; }
