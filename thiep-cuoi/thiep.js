@@ -4,7 +4,6 @@
   const goc = ["a", "b", "c", "d"].map(k => `<svg class="goc ${k}" viewBox="0 0 46 46" aria-hidden="true"><path stroke="none" d="M0 0H46V46H0Z"/><path fill="none" d="M46 1H1V46M46 9H9V46M9 37H37V9M17 29H29V17H17V23"/></svg>`).join("");
   const re = { ten: T.chuRe, ho: "Nhà trai", cm: T.nhaTrai }, dau = { ten: T.coDau, ho: "Nhà gái", cm: T.nhaGai };
   const [mot, hai] = laTrai ? [re, dau] : [dau, re];
-  const QK = laTrai ? "quý khách" : "Quý khách"; // nhà gái luôn viết hoa
   const tenLe = laTrai ? T.tenLe.trai : T.tenLe.gai;
   const ten = `<span>${mot.ten}</span><span class="va">&amp;</span><span>${hai.ten}</span>`;
   const anh = (k, w) => T.anhTuDrive ? `https://drive.google.com/thumbnail?id=${T.anh[k]}&sz=w${w}` : `anh/${k}.jpg`;
@@ -61,7 +60,7 @@
       <div class="bien"><svg class="nen" viewBox="0 0 320 540" preserveAspectRatio="none" aria-hidden="true">
         <path fill="#7d1015" d="M36 0H284A36 36 0 0 0 320 36V504A36 36 0 0 0 284 540H36A36 36 0 0 0 0 504V36A36 36 0 0 0 36 0Z"/>
         <path fill="none" stroke="#ecc987" d="M46 12H274A40 40 0 0 0 308 46V494A40 40 0 0 0 274 528H46A40 40 0 0 0 12 494V46A40 40 0 0 0 46 12Z"/></svg>
-      ${hy}<p class="loi-moi">Trân trọng kính mời <strong>quý khách</strong> tới dự tiệc cưới</p><p class="ten">${ten}</p>
+      ${hy}<p class="loi-moi">Trân trọng kính mời <strong>Quý khách</strong> tới dự tiệc cưới</p><p class="ten">${ten}</p>
       <button class="nut" id="mo">Mở thiệp</button></div></div>`) + `
     <main class="thiep" inert>${laTrai ? `
       <header class="dau"><img src="${anh(T.anhDau, 1200)}" alt="${T.chuRe} và ${T.coDau}">
@@ -80,7 +79,7 @@
         ${["Ngày", "Giờ", "Phút", "Giây"].map(x => `<div><b>0</b>${x}</div>`).join("")}</div></section>
       <section class="anh-cuoi phan"><h2>Khoảnh khắc</h2><div class="album chinh"></div></section>
       ${traLoi}
-      <footer class="ket"><p>Sự hiện diện của quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>` : thanGai}
+      <footer class="ket"><p>Sự hiện diện của Quý khách<br>là niềm vinh hạnh cho gia đình chúng tôi</p><p class="ten">Trân trọng cảm ơn</p></footer>` : thanGai}
     </main>
     <canvas class="bui" aria-hidden="true"></canvas>
     <button class="am" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="bat" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="tat" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -115,7 +114,7 @@
     try { k = ngan ? giaiTen(ngan[1], ngan[2]) : decodeURIComponent(phan[1] || ""); } catch (e) {}
     k = k.replace(/\s+/g, " ").trim().slice(0, 60);
     const bia = $(".loi-moi"), than = $(".moi strong");
-    if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || QK; }
+    if (bia) { bia.classList.toggle("co-ten", !!k); bia.querySelector("strong").textContent = k || "Quý khách"; }
     than.textContent = k || "Quý khách";
     if (k !== khach || m !== maKhach) { khach = k; maKhach = m; khiDoiTen(); }
     const hoi = $(".hoi strong"); if (hoi) vuaDong(hoi, 22);
@@ -130,7 +129,7 @@
     const s = Math.floor((dich - Date.now()) / 1000);
     if (s <= 0) {
       $(".dem").hidden = true; $(".dem").style.display = "none";
-      $("#dem-tua").textContent = `Cảm ơn ${QK} đã chung vui cùng gia đình`;
+      $("#dem-tua").textContent = `Cảm ơn Quý khách đã chung vui cùng gia đình`;
       return clearInterval(hen);
     }
     [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
@@ -153,7 +152,7 @@
       try { localStorage.setItem("thiep149-may", may); } catch (e) {}
     }
     const HOI = q(".hoi").lastChild.textContent, cung = q(".cung"), oCung = $("#tl-cung"), baoCung = q(".bao-cung");
-    const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: `Link này đã được trả lời trên máy khác. Muốn đổi, ${QK} mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ.` };
+    const LOI = { link: "Link này chưa đúng. Quý khách mở lại link được gửi riêng cho mình giúp ạ.", may: `Link này đã được trả lời trên máy khác. Muốn đổi, Quý khách mở lại đúng máy đó hoặc nhắn cô dâu chú rể giúp ạ.` };
     const ve = () => {
       nutChon.forEach(n => n.setAttribute("aria-pressed", n.dataset.den === nho.den));
       // Trả lời rồi thì thu hai nút lại, muốn đổi mới mở ra
@@ -163,9 +162,9 @@
       // Chỉ hỏi số người đi cùng khi khách tới dự và nơi nhận đã có cột để lưu
       cung.hidden = !(xong && nho.den === "Tham dự" && nho.luuCung);
       oCung.value = nho.cung || "";
-      baoCung.textContent = !nho.cung ? "" : nho.cung === "0" ? `Đã ghi nhận ${QK} đi một mình.` : `Đã ghi nhận ${nho.cung} người đi cùng ${QK}.`;
+      baoCung.textContent = !nho.cung ? "" : nho.cung === "0" ? `Đã ghi nhận Quý khách đi một mình.` : `Đã ghi nhận ${nho.cung} người đi cùng Quý khách.`;
       q(".thu").hidden = !!nho.chuc; q(".phong-bi").hidden = !nho.chuc;
-      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? `Đã xác nhận tham dự.\nHẹn gặp ${QK} trong ngày vui!` : `Đã báo không tham dự.\nCảm ơn ${QK} đã báo tin.`;
+      bao.textContent = !nho.den ? "" : nho.den === "Tham dự" ? `Đã xác nhận tham dự.\nHẹn gặp Quý khách trong ngày vui!` : `Đã báo không tham dự.\nCảm ơn Quý khách đã báo tin.`;
     };
     q(".doi-y").onclick = () => { dangDoi = true; ve(); bao.textContent = ""; nutChon[0].focus(); };
     const khoaNho = () => "thiep149-tl-" + ben + "-" + khach;
@@ -193,7 +192,7 @@
     nutChon.forEach(n => n.onclick = () => gui({ den: n.dataset.den, ...(choChuc && chuc.value.trim() ? { chuc: chuc.value.trim() } : {}) }, bao));
     q(".cung .nut").onclick = () => {
       const n = oCung.value.trim();
-      if (!/^\d+$/.test(n) || +n > 20) { baoCung.textContent = `Kính mong ${QK} ghi số người từ 0 đến 20 ạ.`; return oCung.focus(); }
+      if (!/^\d+$/.test(n) || +n > 20) { baoCung.textContent = `Kính mong Quý khách ghi số người từ 0 đến 20 ạ.`; return oCung.focus(); }
       gui({ cung: String(+n) }, baoCung);
     };
     oCung.onkeydown = e => { if (e.key === "Enter") q(".cung .nut").click(); };
