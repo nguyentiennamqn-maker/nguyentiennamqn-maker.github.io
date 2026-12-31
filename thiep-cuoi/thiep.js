@@ -335,9 +335,10 @@
   };
   if (!laTrai) roiHoa();
 
+  // Lời cảm ơn cuối thiệp hiện cùng lúc với phần Gửi lời chúc (.tiep), không chờ cuộn tới.
   // Chữ và ảnh hiện dần khi cuộn tới. Hiệu ứng luôn bật trên mọi máy theo ý cô dâu chú rể.
   const hienDan = () => {
-    const mat = new IntersectionObserver(ds => ds.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ro"); mat.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    const mat = new IntersectionObserver(ds => ds.forEach(e => { if (e.isIntersecting) { e.target.classList.add("ro"); mat.unobserve(e.target); if (e.target.matches(".tiep")) document.querySelectorAll(".ket > .hien").forEach(k => k.classList.add("ro")); } }), { rootMargin: "0px 0px -8% 0px" });
     document.querySelectorAll(".thiep section > :not(.album):not(.khung):not(i), .album button, .ket > :not(i)").forEach(n => { n.classList.add("hien"); mat.observe(n); });
   };
 
@@ -350,7 +351,8 @@
     const di = t => {
       if (!chay) return;
       y += Math.min(.1, (t - truoc) / 1000) * 48; truoc = t; scrollTo(0, y);
-      if (tl && !tl.hidden && tl.getBoundingClientRect().top <= 60) return dung(); // dừng ở phần xác nhận cho khách trả lời
+      // Dừng khi thấy trọn lời cảm ơn cuối thiệp cùng phần lời chúc; màn hình ngắn thì dừng sớm hơn để không trôi mất nút trả lời
+      if (tl && !tl.hidden && (tl.querySelector(".chon:not([hidden]), .doi-y:not([hidden])").getBoundingClientRect().top <= 50 || $(".ket .ten").getBoundingClientRect().bottom <= innerHeight - 20)) return dung();
       if (y >= document.documentElement.scrollHeight - innerHeight) return dung();
       requestAnimationFrame(di);
     };
