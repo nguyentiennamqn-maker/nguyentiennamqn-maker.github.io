@@ -128,7 +128,8 @@ body { font-size: 15px; line-height: 1.7; }
 .tim-lich span:first-child, .tim-lich span:last-child { font-size: 25px; color: #bcaeac; }
 .tim-lich strong { position: relative; display: grid; place-items: center; aspect-ratio: 148 / 136; font-weight: 400; font-size: 62px; line-height: 1; color: #fff; }
 .tim-lich svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 9px 10px rgba(107, 13, 24, .36)); animation: tim-dap 1.9s ease-in-out infinite; }
-.tim-lich b { position: relative; font-weight: 400; margin-top: -10px; }
+.tim-lich text { font: 400 62px/1 var(--so); font-variant-numeric: lining-nums; fill: #fff; }
+.tim-lich .an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes tim-dap { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.055); } 24% { transform: scale(1); } 32% { transform: scale(1.03); } }
 .thang { font-family: var(--ten); font-size: 40px; line-height: 1.3; color: var(--do-dam); }
 .nam { font-family: var(--so); font-size: 27px; line-height: 1.2; color: var(--do-dam); }
@@ -189,8 +190,10 @@ body { font-size: 15px; line-height: 1.7; }
 .bi .hy path { display: none; }
 
 /* Cuối thiệp */
-.ket { padding: 168px 22px 110px; background: #8c1220 var(--giay); background-blend-mode: multiply; }
-.ket .ten { margin-top: 14px; font-size: 48px; color: #fff; }
+.ket { padding: 150px 22px 100px; background: none; color: var(--do); }
+.ket > .mep { display: none; }
+.ket p:not(.ten) { font-size: min(4.1vw, 1em); }
+.ket .ten { margin-top: 14px; font-size: min(11.5vw, 48px); white-space: nowrap; color: var(--do); }
 .ket > .cum { left: 50%; top: -34px; width: 112%; translate: -50% 0; }
 .am { border-color: var(--do); background: #fbf8f6; color: var(--do); box-shadow: 0 4px 12px rgba(80, 20, 25, .22); }
 @media (max-width: 380px) {
