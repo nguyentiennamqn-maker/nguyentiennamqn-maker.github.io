@@ -67,19 +67,38 @@
     clearTimeout(hen); hen = setTimeout(() => $("#bao").textContent = "", 2500);
   };
   const tao = (the, chu, lop) => { const n = document.createElement(the); n.textContent = chu || ""; if (lop) n.className = lop; return n; };
-  const ve = () => {
+  // Khách thêm sau nằm trong gui-them.json, đã mã hoá; khoá lấy từ 10 khách đầu trong link nên chỉ link danh sách mới mở được
+  const khachThem = async (ma, dau) => {
+    const r = await fetch("gui-them.json?" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw r.status;
+    const goi = (await r.json())[ma];
+    if (!goi) return [];
+    const tho = Uint8Array.from(atob(goi), c => c.charCodeAt(0));
+    const khoa = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode(dau.join("/"))), "AES-CBC", false, ["decrypt"]);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-CBC", iv: tho.slice(0, 16) }, khoa, tho.slice(16))));
+  };
+  let luot = 0;
+  const ve = async () => {
+    const lan = ++luot;
     const [dau, ...duoi] = location.hash.slice(1).replace(/%2B/gi, "+").split("/"), [ma, so] = dau.split("-"), b = BEN[ma], het = duoi.pop() === "het", ds = [];
     $("ol").replaceChildren(); $("#loi").textContent = $("#dan").textContent = $("#dem").textContent = "";
-    duoi.forEach(d => {
+    const doc = d => {
       const x = d.replace(/^\+/, "Gia-dinh-"), m = x.match(/^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-([0-9a-h]*)([0-9a-f]{8})$/);
       if (m) ds.push([giaiTen(m[1], m[2]), x]);
       // Tên có ký hiệu như & dùng link kiểu dài
       const dai = !m && x.match(/^khach=([^&]+)&ma=[0-9a-f]{16}$/);
       if (dai) try { ds.push([decodeURIComponent(dai[1]), x]); } catch (e) {}
-    });
+    };
+    duoi.forEach(doc);
     if (!b || !het || ds.length !== +so || !ds.length) return $("#loi").textContent = "Link này bị thiếu một phần nên danh sách không đủ. Hãy chép lại cả link rồi mở lại.";
     document.title = $("h1").textContent = "Thiệp khách mời " + b.ten;
     $("#dan").textContent = "Bấm Chép lời mời rồi dán vào Zalo, Messenger của đúng người đó. Trang này chỉ cô dâu chú rể dùng, đừng gửi cho khách.";
+    $("#dem").textContent = "Đang tải danh sách…";
+    let them = [], thieu = false;
+    try { them = await Promise.race([khachThem(ma, duoi.slice(0, 10)), new Promise((_, h) => setTimeout(h, 10000))]); } catch (e) { thieu = true; }
+    if (lan !== luot) return;
+    them.filter(d => !duoi.includes(d)).forEach(doc);
+    if (thieu) $("#loi").textContent = "Chưa tải được khách mới thêm. Kiểm tra mạng rồi mở lại trang.";
     const KHO = "thiep149-gui-" + ma; let da = [];
     try { da = JSON.parse(localStorage.getItem(KHO)) || []; } catch (e) {}
     const dem = () => $("#dem").textContent = `${ds.length} khách, đã gửi ${ds.filter(d => da.includes(d[1])).length}`;
