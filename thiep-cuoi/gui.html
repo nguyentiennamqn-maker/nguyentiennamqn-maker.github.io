@@ -73,6 +73,9 @@
     duoi.forEach(d => {
       const x = d.replace(/^\+/, "Gia-dinh-"), m = x.match(/^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)-([0-9a-h]*)([0-9a-f]{8})$/);
       if (m) ds.push([giaiTen(m[1], m[2]), x]);
+      // Tên có ký hiệu như & dùng link kiểu dài
+      const dai = !m && x.match(/^khach=([^&]+)&ma=[0-9a-f]{16}$/);
+      if (dai) try { ds.push([decodeURIComponent(dai[1]), x]); } catch (e) {}
     });
     if (!b || !het || ds.length !== +so || !ds.length) return $("#loi").textContent = "Link này bị thiếu một phần nên danh sách không đủ. Hãy chép lại cả link rồi mở lại.";
     document.title = $("h1").textContent = "Thiệp khách mời " + b.ten;
